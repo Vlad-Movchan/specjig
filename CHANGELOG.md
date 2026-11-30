@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `sdd-fix-pr-merge` workflow and `.sdd/scripts/fix-pr-merge.mjs`. They merge a low-risk fix PR
+  from the CI triage agent only after every workflow run, check and status on its head commit is
+  green, your own CI ran on it and the fix-PR guard passed. Optional merge app
+  (`SDD_MERGE_APP_CLIENT_ID`, `SDD_MERGE_APP_PRIVATE_KEY`) so CI restarts on the PR the fix lands
+  in; `github-setup` reports it. See [docs/ci.md](docs/ci.md#fix-pr-merge).
+
+### Fixed
+
+- Low-risk fix PRs no longer merge before their CI finishes. `sdd-fix-pr-guard` used
+  `gh pr merge --auto`, which merges at once when the base branch has no required checks, and fix
+  PRs target the failing PR's branch, which usually has none. The guard now only checks the diff.
+  After `specjig update`, put your CI workflow names in `sdd-fix-pr-merge.yml`; "Allow
+  auto-merge" is no longer needed.
+
 ## [0.3.0] - 2026-11-24
 
 ### Added

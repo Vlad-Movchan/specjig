@@ -1,13 +1,12 @@
 # Managed by specjig. Fix PRs from the triage agent may not touch tests, specs, harness or
-# workflows. Low-risk fix PRs that pass the guard get auto-merge: they merge only after required
-# CI checks are green (enable "Allow auto-merge" and branch protection in repo settings).
+# workflows. Merging is not done here: sdd-fix-pr-merge merges a low-risk fix PR only after every
+# check on its head commit, this guard included, has finished green.
 name: sdd / fix PR guard
 on:
   pull_request:
-    types: [opened, synchronize, labeled]
+    types: [opened, synchronize, reopened, labeled]
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 jobs:
   guard:
     if: contains(github.event.pull_request.labels.*.name, 'ai-fix')
@@ -18,8 +17,3 @@ jobs:
         with:
           fetch-depth: 0
       - run: node .sdd/scripts/fix-pr-guard.mjs "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
-      - name: Auto-merge after green CI
-        if: contains(github.event.pull_request.labels.*.name, 'low-risk')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh pr merge "${{ github.event.pull_request.number }}" --auto --squash
