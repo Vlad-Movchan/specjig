@@ -17,5 +17,18 @@
     "spaceKey": "",
     "parentPageId": "",
     "titlePrefix": "[Spec] "
+  },
+  "pipeline": {
+    "parallel": 2,
+    "setup": null,
+    "verify": [],
+    "allowedTools": [],
+    "model": null,
+    "maxTurns": { "apply": 80, "review": 40, "fix": 60 },
+    "stageTimeoutMin": 60,
+    "reviewRounds": 2,
+    "auth": "subscription",
+    "maxUtilization": 0.9,
+    "worktreeRoot": ""
   }
 }

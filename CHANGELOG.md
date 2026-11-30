@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `specjig pipeline run <id…>` implements approved OpenSpec changes in parallel on your machine,
+  with headless Claude Code agents billed to your Claude subscription. Each change gets its own
+  worktree and `change/<id>` branch and runs apply (one agent per layer), a read-only review, fix
+  rounds and verify checks without a human in between; `--pr` pushes the branch and opens a draft
+  PR. Changes that share a capability or touch overlapping paths are deferred. The run pauses at
+  your subscription's usage limit and continues with the next `run`. Agents run with
+  `--permission-mode dontAsk`, a pipeline guard hook and a stripped environment, and the
+  orchestrator checks every stage's diff before anything is pushed. `pipeline status` and
+  `pipeline clean` manage the runs. Settings in `.sdd/harness.json` → `pipeline` (defaults apply
+  when missing). See [docs/pipeline.md](docs/pipeline.md).
+- `AGENTS.md` describes pipeline mode for agents.
+
+### Changed
+
+- `audit-secrets` also scans the transcripts of the repository's other worktrees, where pipeline
+  agents run.
+
 ## [0.3.0] - 2026-11-24
 
 ### Added
