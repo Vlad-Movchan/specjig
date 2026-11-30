@@ -36,6 +36,7 @@ function vars(cwd, openspecVersion) {
     OPENSPEC_VERSION: openspecVersion ?? l.openspec.version,
     CLAUDE_CODE_ACTION: l.actions['anthropics/claude-code-action'],
     SECURITY_REVIEW_ACTION: l.actions['anthropics/claude-code-security-review'],
+    CREATE_APP_TOKEN_ACTION: l.actions['actions/create-github-app-token'],
   };
 }
 

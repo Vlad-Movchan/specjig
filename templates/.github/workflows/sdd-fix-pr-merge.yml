@@ -1,0 +1,71 @@
+# Managed by specjig. Merges a low-risk fix PR from the triage agent (labels ai-fix + low-risk)
+# into the PR branch it fixes, and only after every workflow run, check and commit status on the
+# fix PR's head commit has finished green, the project's CI ran on it and the fix-PR guard passed
+# (.sdd/scripts/fix-pr-merge.mjs decides). Not `gh pr merge --auto`: on a base branch without
+# required checks that merges at once, before CI finishes. Runs from the default branch
+# (workflow_run), so a fix PR cannot change these rules.
+name: sdd / fix PR merge
+on:
+  workflow_run:
+    # TODO: replace "CI" with the names of your CI workflows and keep the sdd ones. The decision
+    # is taken each time one of these finishes, so list every workflow that runs on fix PRs.
+    workflows: ["CI", "sdd / spec gate", "sdd / drift check", "sdd / fix PR guard"]
+    types: [completed]
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+  checks: read
+  statuses: read
+concurrency:
+  group: sdd-fix-merge-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'ai-fix/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: node .sdd/scripts/fix-pr-merge.mjs
+      # The guard run on the PR used the PR's own copy of the script; repeat it with the default
+      # branch's copy and config before merging.
+      - if: steps.decide.outputs.merge == 'true'
+        env:
+          BASE: ${{ steps.decide.outputs.base }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          git fetch --no-tags origin "+refs/heads/$BASE:refs/remotes/origin/$BASE" "$HEAD_SHA"
+          node .sdd/scripts/fix-pr-guard.mjs "origin/$BASE" "$HEAD_SHA"
+      # Optional GitHub App (docs/ci.md#fix-pr-merge): a merge made with GITHUB_TOKEN does not
+      # restart CI on the PR the fix lands in.
+      - id: app
+        if: steps.decide.outputs.merge == 'true' && vars.SDD_MERGE_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@{{CREATE_APP_TOKEN_ACTION}}
+        with:
+          client-id: ${{ vars.SDD_MERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SDD_MERGE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - if: steps.decide.outputs.merge == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          VIA_APP: ${{ steps.app.outputs.token != '' }}
+          PR: ${{ steps.decide.outputs.pr }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$HEAD_SHA" --body "Change-Id: none"
+          if [ "$VIA_APP" != "true" ]; then
+            echo "::notice::Merged with GITHUB_TOKEN: CI on the PR this fix lands in does not restart on its own (GitHub skips such runs or holds them for approval). See docs/ci.md#fix-pr-merge."
+          fi

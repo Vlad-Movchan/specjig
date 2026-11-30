@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -16,6 +16,12 @@ test('fresh install writes every file and a manifest', async () => {
   }
   assert.match(read(dir, '.gitignore'), /^\.env$/m);
   assert.match(read(dir, '.github/workflows/sdd-spec-gate.yml'), /@fission-ai\/openspec@\d+\.\d+\.\d+/);
+  for (const f of readdirSync(path.join(dir, '.github/workflows'))) {
+    assert.doesNotMatch(read(dir, `.github/workflows/${f}`), /\{\{[A-Z_]+\}\}/, `${f} has an unrendered placeholder`);
+  }
+  assert.match(read(dir, '.github/workflows/sdd-fix-pr-merge.yml'), /create-github-app-token@[0-9a-f]{40}\n/);
+  // --auto merges at once when the fix PR's base branch has no required checks.
+  assert.doesNotMatch(read(dir, '.github/workflows/sdd-fix-pr-guard.yml'), /gh pr merge/);
 });
 
 test('update keeps project text, settings and local edits', async () => {

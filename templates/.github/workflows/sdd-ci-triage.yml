@@ -2,7 +2,8 @@
 # cause. For lint / format / types / dependencies it opens a separate fix PR (labels ai-fix,
 # low-risk) into the PR branch; anything else gets a classification comment for a human.
 # Guardrails: SDD_MODE=fix freezes tests and openspec/ (hook), sdd-fix-pr-guard re-checks the
-# diff, --max-turns caps cost.
+# diff, sdd-fix-pr-merge merges only after every check on the fix PR is green, --max-turns caps
+# cost.
 name: sdd / CI triage
 on:
   workflow_run:

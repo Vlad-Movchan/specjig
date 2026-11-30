@@ -305,5 +305,20 @@ async function githubSetup(cwd) {
     log.ok(`label ${name}`);
   }
   checkClaudeAuth(cwd);
-  log.info('\nEnable "Allow auto-merge" in repo settings so low-risk fix PRs can merge after green CI.');
+  checkMergeApp(cwd);
+  log.info(`
+Low-risk fix PRs merge only after every check on them is green (sdd-fix-pr-merge). Put the names
+of your CI workflows in sdd-ci-triage.yml and sdd-fix-pr-merge.yml, and let CI run on pull
+requests into any branch: fix PRs target the PR branch they fix, not the default branch.`);
+}
+
+// sdd-fix-pr-merge merges with a GitHub App token when one is configured, so CI restarts on the
+// PR the fix lands in; with GITHUB_TOKEN it does not (docs/ci.md#fix-pr-merge).
+function checkMergeApp(cwd) {
+  const has = (kind, name) => (tryRun('gh', [kind, 'list'], { cwd }) ?? '').split('\n').some((l) => l.split(/\s+/)[0] === name);
+  const id = has('variable', 'SDD_MERGE_APP_CLIENT_ID');
+  const key = has('secret', 'SDD_MERGE_APP_PRIVATE_KEY');
+  if (id && key) log.ok('fix-PR merge app');
+  else if (id || key) log.warn('fix-PR merge app is incomplete: set both the SDD_MERGE_APP_CLIENT_ID variable and the SDD_MERGE_APP_PRIVATE_KEY secret');
+  else log.info('Fix PRs merge with GITHUB_TOKEN, so CI on the PR they land in needs a manual restart. To avoid it, set up a merge app: docs/ci.md#fix-pr-merge');
 }
