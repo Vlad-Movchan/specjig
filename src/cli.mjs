@@ -4,7 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { applyFiles, printReport } from './lib/install.mjs';
 import { chooseMcp } from './lib/mcp.mjs';
-import { chooseMode, ciVersion, compatibilityWarning, describe, detectOpenspec } from './lib/openspec.mjs';
+import { chooseMode, ciVersion, compatibilityWarning, describe, detectOpenspec, runOpenspec } from './lib/openspec.mjs';
+import { pipeline } from './lib/pipeline/index.mjs';
 import {
   addDevDepArgs,
   detectPackageManager,
@@ -29,6 +30,7 @@ Commands:
   check           Show installed vs pinned vs latest versions (harness, OpenSpec, skills)
   audit-secrets   Scan Claude session transcripts (and --paths) for leaked secrets
   github-setup    Create the PR labels the CI workflows use (needs gh)
+  pipeline        Run approved changes in parallel with headless agents ("specjig pipeline help")
 
 Options:
   --dir <path>       Project directory (default: cwd)
@@ -61,6 +63,8 @@ export async function main(argv) {
       return auditSecrets(cwd, positional.slice(1));
     case 'github-setup':
       return githubSetup(cwd);
+    case 'pipeline':
+      return pipeline(cwd, positional.slice(1), flags);
     case '--version':
     case '-v':
       return console.log(pkgVersion());
@@ -94,12 +98,7 @@ async function installOpenspec(cwd, flags) {
   log.ok(`${pkg}@${version} pinned in devDependencies (${pm})`);
 }
 
-function openspec(cwd, args) {
-  const { package: pkg, version } = lock().openspec;
-  const det = detectOpenspec(cwd);
-  if (det.bin) return run(det.bin, args, { cwd, quiet: true });
-  return run('npx', ['-y', `${pkg}@${version}`, ...args], { cwd, quiet: true });
-}
+const openspec = runOpenspec;
 
 // `openspec init` flags differ between versions (e.g. --scope appeared after 2.0): only pass what this one knows.
 function initArgs(cwd) {
@@ -239,12 +238,19 @@ async function check(cwd) {
 // ---------------------------------------------------------------------------------------
 async function auditSecrets(cwd, extraPaths) {
   const { findSecrets, mask } = await import(path.join(PKG_ROOT, 'templates/.claude/hooks/sdd-lib/patterns.mjs'));
-  const encoded = cwd.replace(/[^a-zA-Z0-9]/g, '-');
-  const transcripts = path.join(os.homedir(), '.claude', 'projects', encoded);
+  // Claude Code keeps transcripts per working directory: also scan the repository's other
+  // worktrees, where `specjig pipeline` agents run.
+  const worktreeDirs = (tryRun('git', ['worktree', 'list', '--porcelain'], { cwd }) ?? '')
+    .split('\n')
+    .filter((l) => l.startsWith('worktree '))
+    .map((l) => l.slice(9));
   const targets = [];
-  if (existsSync(transcripts)) {
-    for (const f of await readdir(transcripts)) if (f.endsWith('.jsonl')) targets.push(path.join(transcripts, f));
-  } else log.warn(`no Claude transcripts at ${transcripts}`);
+  for (const dir of [...new Set([cwd, ...worktreeDirs])]) {
+    const transcripts = path.join(os.homedir(), '.claude', 'projects', dir.replace(/[^a-zA-Z0-9]/g, '-'));
+    if (existsSync(transcripts)) {
+      for (const f of await readdir(transcripts)) if (f.endsWith('.jsonl')) targets.push(path.join(transcripts, f));
+    } else if (dir === cwd) log.warn(`no Claude transcripts at ${transcripts}`);
+  }
   targets.push(...extraPaths.map((p) => path.resolve(cwd, p)));
 
   let total = 0;

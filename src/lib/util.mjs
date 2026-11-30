@@ -70,6 +70,9 @@ export function addDevDepArgs(pm, spec) {
   }
 }
 
+// Flags that take a value as the next argument ("--parallel 3"); the rest are booleans.
+const VALUE_FLAGS = ['dir', 'since', 'until', 'openspec', 'mcp', 'plugins', 'parallel', 'base', 'model'];
+
 export function parseArgs(argv) {
   const flags = {};
   const positional = [];
@@ -78,7 +81,7 @@ export function parseArgs(argv) {
     if (a.startsWith('--')) {
       const [k, v] = a.slice(2).split('=');
       if (v !== undefined) flags[k] = v;
-      else if (argv[i + 1] && !argv[i + 1].startsWith('-') && ['dir', 'since', 'until', 'openspec', 'mcp', 'plugins'].includes(k)) flags[k] = argv[++i];
+      else if (argv[i + 1] && !argv[i + 1].startsWith('-') && VALUE_FLAGS.includes(k)) flags[k] = argv[++i];
       else flags[k] = true;
     } else positional.push(a);
   }

@@ -36,7 +36,7 @@ node bin/specjig.mjs update --dir /path/to/scratch-repo
 
 | Path | What it is |
 |------|------------|
-| `bin/`, `src/` | The CLI (`init`, `update`, `check`, `audit-secrets`, `github-setup`) |
+| `bin/`, `src/` | The CLI (`init`, `update`, `check`, `audit-secrets`, `github-setup`, `pipeline`); the pipeline orchestrator, its guard hook and stage prompts are in `src/lib/pipeline/` |
 | `templates/` | Files copied into projects. `{{VARS}}` are filled at install time |
 | `vendor/skills/` | Pinned third-party skills (generated, do not edit) |
 | `harness.lock.json` | Pins: OpenSpec version, skill repos and SHAs, MCP and action versions |

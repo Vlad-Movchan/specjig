@@ -84,4 +84,9 @@ specs (the contract). Search specs and changes locally before asking or querying
 - **Pushes, merges and publishing** need explicit human approval.
 - **Cost:** CI agents run only on labels, with `--max-turns`; do not loop on a failing step,
   stop and report after two failed attempts at the same fix.
+- **Pipeline mode** (`SDD_MODE=pipeline`, `specjig pipeline run`): a human approved the change's
+  spec by starting the run, and nobody answers questions until it ends. Work only on the change
+  in `SDD_CHANGE_ID`, in its worktree and branch. Never edit `openspec/` except task checkboxes,
+  never push, switch branches or open PRs (the orchestrator does that after its checks). When a
+  decision is missing or the spec looks wrong, stop and return `blocked` with the question.
 <!-- specjig:end -->

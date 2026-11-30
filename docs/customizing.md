@@ -16,6 +16,7 @@ Created once by `init`, owned by the project afterwards. Read by hooks and CI sc
 | `fixMode.frozenPaths` | fix-mode hook, fix-PR guard | What the CI triage agent may never touch (`openspec/` is always frozen) |
 | `guard.extraSecretPaths` | secrets hook | Extra globs to block, e.g. `"config/credentials/**"`, `"*.tfstate"` |
 | `confluence.*` | Confluence sync | `spaceKey`, `parentPageId`, `titlePrefix` |
+| `pipeline.*` | `specjig pipeline` | Parallelism, setup and verify commands, extra allowed tools, model, turn and time limits, billing; see [pipeline.md](pipeline.md#settings-sddharnessjson--pipeline). Defaults apply when the key is missing |
 
 ## Leaving things out
 
