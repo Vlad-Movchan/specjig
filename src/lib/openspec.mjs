@@ -7,7 +7,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { lock, log, readJson, tryRun } from './util.mjs';
+import { lock, log, readJson, run, tryRun } from './util.mjs';
 
 export const MODES = ['install', 'existing'];
 const semver = (s) => s?.match(/\d+\.\d+\.\d+(-[\w.]+)?/)?.[0] ?? null;
@@ -56,6 +56,14 @@ export async function chooseMode(det, { flag, previous, interactive = process.st
   const answer = (await rl.question('Choose 1 or 2 [1]: ')).trim();
   rl.close();
   return answer === '2' ? 'install' : 'existing';
+}
+
+/** Runs the project's OpenSpec CLI, or the pinned version through npx when it has none. */
+export function runOpenspec(cwd, args) {
+  const { package: pkg, version } = lock().openspec;
+  const det = detectOpenspec(cwd);
+  if (det.bin) return run(det.bin, args, { cwd, quiet: true });
+  return run('npx', ['-y', `${pkg}@${version}`, ...args], { cwd, quiet: true });
 }
 
 export function describe(det) {

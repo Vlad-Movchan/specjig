@@ -62,6 +62,7 @@ become `${VAR}` references. Without a terminal, use `--mcp` and `--plugins`; see
 | `specjig check` | Shows the project, pinned and latest versions of the harness, OpenSpec and skills |
 | `specjig audit-secrets [paths…]` | Scans this project's Claude transcripts and the given logs for leaked secrets |
 | `specjig github-setup` | Creates the PR labels the workflows use |
+| `specjig pipeline run <id…> [--parallel N] [--pr]` | Implements approved changes in parallel with headless Claude Code agents on your subscription: one worktree and branch per change, apply → review → fix → verify, no human in between |
 
 ## Documentation
 
@@ -73,6 +74,7 @@ become `${VAR}` references. Without a terminal, use `--mcp` and `--plugins`; see
 | [Governance](docs/governance.md) | Secrets, data, hooks, policy, cost and how each is checked |
 | [Updating](docs/updating.md) | Pins, how upstream bumps reach projects, file ownership, OpenSpec modes |
 | [Customizing](docs/customizing.md) | `.sdd/harness.json`, opting out, adding your own rules and skills |
+| [Pipeline](docs/pipeline.md) | Running approved changes in parallel: gates, billing and limits, safety model |
 
 ## What gets installed
 
