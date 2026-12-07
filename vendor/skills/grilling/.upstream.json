@@ -1,8 +1,8 @@
 {
   "repo": "mattpocock/skills",
   "path": "skills/productivity/grilling",
-  "sha": "7739eaed7f8f3915437a8def198a6d0d7206dbc7",
+  "sha": "72188b29f453b07d5759c56e303e1542cb1cea92",
   "license": "MIT",
-  "url": "https://github.com/mattpocock/skills/tree/7739eaed7f8f3915437a8def198a6d0d7206dbc7/skills/productivity/grilling",
+  "url": "https://github.com/mattpocock/skills/tree/72188b29f453b07d5759c56e303e1542cb1cea92/skills/productivity/grilling",
   "note": "Vendored by specjig. Do not edit; bump the pin in harness.lock.json instead."
 }

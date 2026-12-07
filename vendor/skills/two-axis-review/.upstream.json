@@ -1,8 +1,8 @@
 {
   "repo": "mattpocock/skills",
   "path": "skills/engineering/code-review",
-  "sha": "7739eaed7f8f3915437a8def198a6d0d7206dbc7",
+  "sha": "793bb190af8077b579b3d0e1b6dcfc5f41c21f6f",
   "license": "MIT",
-  "url": "https://github.com/mattpocock/skills/tree/7739eaed7f8f3915437a8def198a6d0d7206dbc7/skills/engineering/code-review",
+  "url": "https://github.com/mattpocock/skills/tree/793bb190af8077b579b3d0e1b6dcfc5f41c21f6f/skills/engineering/code-review",
   "note": "Vendored by specjig. Do not edit; bump the pin in harness.lock.json instead."
 }

@@ -2,7 +2,7 @@
   "$comment": "Pinned upstream versions. Bump with `npm run vendor:update` / `npm run openspec:bump`, never by hand-editing vendor/.",
   "openspec": {
     "package": "@fission-ai/openspec",
-    "version": "2.1.1",
+    "version": "2.3.0",
     "schemaForkedFrom": "spec-driven"
   },
   "skills": [
@@ -11,7 +11,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/productivity/grilling",
       "branch": "main",
-      "sha": "7739eaed7f8f3915437a8def198a6d0d7206dbc7",
+      "sha": "72188b29f453b07d5759c56e303e1542cb1cea92",
       "exclude": [
         "agents/"
       ]
@@ -21,7 +21,7 @@
       "repo": "mattpocock/skills",
       "path": "skills/engineering/code-review",
       "branch": "main",
-      "sha": "7739eaed7f8f3915437a8def198a6d0d7206dbc7",
+      "sha": "793bb190af8077b579b3d0e1b6dcfc5f41c21f6f",
       "exclude": [
         "agents/"
       ],
