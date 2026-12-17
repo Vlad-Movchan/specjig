@@ -33,7 +33,12 @@ jobs:
       - name: vendor/ matches the pins in harness.lock.json
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/vendor.mjs && git diff --exit-code vendor/
+        # git status, not git diff: files missing from the commit show up as untracked.
+        run: |
+          node scripts/vendor.mjs
+          git status --porcelain vendor/
+          git diff --exit-code vendor/
+          test -z "$(git status --porcelain vendor/)"
       - name: Package contents
         run: npm pack --dry-run
   e2e:

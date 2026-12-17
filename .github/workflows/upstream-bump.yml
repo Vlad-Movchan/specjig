@@ -32,15 +32,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPORT: ${{ steps.bump.outputs.report }}
         run: |
-          git diff --quiet && { echo "Everything is current."; exit 0; }
+          # Stage first: a skill may gain new files upstream, and `git diff` / `commit -a` skip untracked ones.
+          git add -A
+          git diff --cached --quiet && { echo "Everything is current."; exit 0; }
           branch="upstream-bump/$(date -u +%F)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git commit -am "chore: bump pinned upstreams" --trailer "Change-Id: none"
+          git commit -m "chore: bump pinned upstreams" --trailer "Change-Id: none"
           git push -u origin "$branch"
           printf '%s\n\nReview each upstream diff. If OpenSpec changed its spec-driven schema, port it into templates/openspec/schemas/sdd before merging.\n' "$REPORT" > body.md
-          gh pr create --title "chore: bump pinned upstreams $(date -u +%F)" --body-file body.md
+          gh pr create --title "chore: bump pinned upstreams $(date -u +%F)" --body-file body.md || {
+            echo "::error::Could not open the PR from $branch. If Actions may not create pull requests, enable Settings > Actions > General > Allow GitHub Actions to create and approve pull requests."
+            exit 1
+          }
           # A PR opened with GITHUB_TOKEN doesn't trigger pull_request workflows, but main requires
           # the ci checks. GITHUB_TOKEN may still trigger workflow_dispatch, so start ci explicitly.
           gh workflow run ci.yml --ref "$branch"
