@@ -35,6 +35,7 @@ export function prContent({ change, read, minor = [], steps = [] }) {
   const scope = change.capabilities[0]?.split('/').pop() ?? id;
   const title = `${type}(${scope}): ${id.replace(/^(feat|fix)-/, '').replace(/-/g, ' ')}`;
   const why = firstSentences(section(proposal, 'Why'));
+  const ticket = stripComments(section(proposal, 'Ticket') ?? '').trim().split('\n')[0];
   const layers = [...new Set(change.groups.map((g) => g.layer).filter(Boolean))].join(', ') || 'all';
 
   const specs = change.capabilities.map((cap) => {
@@ -46,7 +47,7 @@ export function prContent({ change, read, minor = [], steps = [] }) {
 
   const body = [
     '## Change',
-    `[\`${id}\`](${dir}/proposal.md) · Risk: ${change.risk} · Layer: ${layers}`,
+    `[\`${id}\`](${dir}/proposal.md) · Risk: ${change.risk} · Layer: ${layers}${ticket && !/^none\.?$/i.test(ticket) ? ` · Ticket: ${ticket}` : ''}`,
     '',
     why || '_See proposal.md._',
     '',

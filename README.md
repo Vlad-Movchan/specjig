@@ -13,7 +13,7 @@ complete, opinionated setup to any repository:
 - Guardrails: secrets and real data never reach the agent (permission rules and fail-closed
   hooks), a `Change-Id` trailer on every commit, tests and specs frozen for CI fix agents.
 - Pinned skills: TDD, systematic debugging, verification, module design, grilling, answering reviews;
-  plus our own for spec challenge, change review, PR, trace and compaction.
+  plus our own for project setup, project tour, spec challenge, change review, PR, trace and compaction.
 - Subagents with a fresh context: spec challenger, plan verifier, layer implementer, reviewer per axis,
   finding verifier and refactorer. The reviewing ones are read-only.
 - GitHub workflows: spec gate, drift check, spec-aware review, security review, CI triage with
@@ -38,7 +38,8 @@ npx specjig init
 
 Then:
 
-1. Fill the TODOs in `AGENTS.md`, `openspec/config.yaml` and `.sdd/harness.json`.
+1. In Claude Code, run `/project-setup`. It fills the TODOs in `AGENTS.md`, `openspec/config.yaml` and
+   `.sdd/harness.json` and checks them. If you are new to the project, run `/project-tour` next.
 2. Give CI access to the Claude API with [workload identity federation](docs/ci.md#claude-api-access)
    (no stored API key), then run `npx specjig github-setup` to create the labels.
 3. In Claude Code, start a change with `/openspec-propose`.

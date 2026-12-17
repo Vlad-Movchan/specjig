@@ -205,7 +205,7 @@ test('forbidden paths for pipeline agents', () => {
 
 test('PR content follows the change-pr format and labels low risk', () => {
   const files = {
-    'proposal.md': '## Why\n\nUsers need their data. Export is missing. Third. Fourth.\n\n## Risk\n\nLevel: low\n',
+    'proposal.md': '## Ticket\n\n<!-- Link or key -->\nBUS-42\n\n## Why\n\nUsers need their data. Export is missing. Third. Fourth.\n\n## Risk\n\nLevel: low\n',
     'specs/data-export/spec.md': '## ADDED Requirements\n\n### Requirement: User can export data\n\n#### Scenario: x\n',
   };
   const change = { id: 'add-export', risk: 'low', capabilities: ['data-export'], groups: [{ layer: 'backend' }], present: { 'challenge.md': false } };
@@ -214,6 +214,7 @@ test('PR content follows the change-pr format and labels low risk', () => {
   assert.deepEqual(labels, ['low-risk']);
   assert.match(body, /Users need their data\. Export is missing\. Third\./);
   assert.doesNotMatch(body, /Fourth/);
+  assert.match(body, /Layer: backend · Ticket: BUS-42$/m);
   assert.match(body, /ADDED User can export data/);
   assert.match(body, /`src\/a\.js:3` \(standards\) naming/);
   assert.deepEqual(specSummary('## MODIFIED Requirements\n### Requirement: A\n'), ['MODIFIED A']);

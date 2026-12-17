@@ -54,4 +54,5 @@ Date: YYYY-MM-DD · Rounds: N
 | 1 | Behavior on duplicate submit undefined | Req "Create order" | New scenario | "Duplicate submit returns existing order" |
 ```
 
-Then run `npx openspec validate <id> --strict` and continue with impact, tests and design.
+Then run `npx openspec validate <id> --strict` and continue with impact, tests, design and tasks.
+The complete change folder goes to another person as a spec PR (`change-pr`) before any code.

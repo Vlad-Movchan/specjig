@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { setupGitHooks } from './lib/git-hooks.mjs';
 import { applyFiles, printReport } from './lib/install.mjs';
 import { chooseMode, ciVersion, compatibilityWarning, describe, detectOpenspec, runOpenspec } from './lib/openspec.mjs';
 import { pipeline } from './lib/pipeline/index.mjs';
@@ -152,19 +153,6 @@ function checkSchema(cwd, openspecEntry) {
   }
 }
 
-function setupGitHooks(cwd, flags) {
-  if (flags['no-git-hooks']) return;
-  if (!tryRun('git', ['rev-parse', '--is-inside-work-tree'], { cwd })) {
-    return log.warn('not a git repository: run "git init" and then "git config core.hooksPath .githooks"');
-  }
-  const current = tryRun('git', ['config', '--get', 'core.hooksPath'], { cwd });
-  if (current && current !== '.githooks') {
-    return log.warn(`core.hooksPath is "${current}" (husky?). Call .sdd/scripts/check-commit-msg.mjs from your commit-msg hook.`);
-  }
-  tryRun('git', ['config', 'core.hooksPath', '.githooks'], { cwd });
-  log.ok('git commit-msg hook enabled (core.hooksPath=.githooks)');
-}
-
 async function init(cwd, flags) {
   log.info(`specjig ${pkgVersion()} → ${cwd}`);
   log.step('1. OpenSpec');
@@ -180,7 +168,8 @@ async function init(cwd, flags) {
   setupGitHooks(cwd, flags);
 
   log.step('Next steps');
-  log.info(`  1. Fill the TODOs in AGENTS.md, openspec/config.yaml and .sdd/harness.json (layers, domain paths).
+  log.info(`  1. In Claude Code, run /project-setup: it fills the TODOs in AGENTS.md, openspec/config.yaml and
+     .sdd/harness.json and checks them. New to the project? Run /project-tour too.
   2. Validate the schema:      npx openspec schema validate sdd
   3. GitHub: set up workload identity federation for the Claude API (docs/ci.md; no stored key),
      add CONFLUENCE_* for the export if needed, then: npx specjig github-setup
@@ -264,7 +253,7 @@ async function auditSecrets(cwd, extraPaths) {
 
 // ---------------------------------------------------------------------------------------
 const LABELS = [
-  ['low-risk', '0e8a16', 'Change is low risk: skips drift warning and spec challenge'],
+  ['low-risk', '0e8a16', 'Short change or fix without a change: skips the drift warning'],
   ['ai-review', '5319e7', 'Run the spec-aware AI review on this PR'],
   ['security-review', 'b60205', 'Run the AI security review on this PR'],
   ['ai-triage', 'fbca04', 'Let the CI triage agent classify failures and open fix PRs'],
