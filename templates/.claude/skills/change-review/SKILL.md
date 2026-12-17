@@ -48,7 +48,8 @@ package path and the change id. One run for the whole report, not one per findin
 
 ## 5. Report
 
-Group by axis and do not rank across axes. Show confirmed findings, blocking first, with file, line
+Group by axis and do not rank across axes. Show a defect that several axes found once, under the axis
+it breaks most directly, and name the others in brackets. Show confirmed findings, blocking first, with file, line
 and fix. Then unclear ones with what is missing to decide. Then rejected ones, one line each with the
 reason, so the human can overrule you. End with the count of confirmed blocking findings.
 
