@@ -17,19 +17,6 @@
       ]
     },
     {
-      "dest": "two-axis-review",
-      "repo": "mattpocock/skills",
-      "path": "skills/engineering/code-review",
-      "branch": "main",
-      "sha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "exclude": [
-        "agents/"
-      ],
-      "rename": {
-        "name": "two-axis-review"
-      }
-    },
-    {
       "dest": "test-driven-development",
       "repo": "obra/superpowers",
       "path": "skills/test-driven-development",
@@ -49,6 +36,23 @@
       "path": "skills/systematic-debugging",
       "branch": "main",
       "sha": "522986dabe61efd8bee711a6ffe30df679cf6195"
+    },
+    {
+      "dest": "codebase-design",
+      "repo": "mattpocock/skills",
+      "path": "skills/engineering/codebase-design",
+      "branch": "main",
+      "sha": "7739eaed7f8f3915437a8def198a6d0d7206dbc7",
+      "exclude": [
+        "agents/"
+      ]
+    },
+    {
+      "dest": "verification-before-completion",
+      "repo": "obra/superpowers",
+      "path": "skills/verification-before-completion",
+      "branch": "main",
+      "sha": "3be5aad3dd2400ef23b15680969f4bcd3b6d7b8b"
     }
   ],
   "mcp": {

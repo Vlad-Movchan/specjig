@@ -6,10 +6,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Subagents in `.claude/agents/`: `spec-challenger`, `plan-verifier`, `layer-implementer`,
+  `change-reviewer`, `finding-verifier` and `refactorer`. See
+  [docs/skills.md](docs/skills.md#subagents).
+- `change-review` skill: one read-only reviewer per axis (spec, standards, correctness, security for
+  high risk), findings verified before they are fixed, and a recheck of only the fix.
+- `.sdd/scripts/review-package.mjs` writes the diff for reviewers to `.sdd/review/` (git-ignored),
+  without secret-bearing files and with secret-looking strings masked.
+- Pinned skills `verification-before-completion` (obra/superpowers) and `codebase-design`
+  (mattpocock/skills).
+
+### Removed
+
+- `two-axis-review`, replaced by `change-review`. `specjig update` deletes it unless you edited it.
+
 ### Changed
 
-- Bumped the pinned skills `grilling`, `two-axis-review` and `systematic-debugging`. The review now
-  also covers uncommitted and untracked files, and its reports have no word limit.
+- `spec-challenge` uses the `spec-challenger` agent and runs the question rounds in the main session;
+  a subagent cannot ask the human.
+
+- Bumped the pinned skills `grilling` and `systematic-debugging`.
 
 ### Security
 
