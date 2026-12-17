@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Bumped the pinned skills `grilling`, `two-axis-review` and `systematic-debugging`. The review now
+  also covers uncommitted and untracked files, and its reports have no word limit.
+
+### Security
+
+- The CI agents (spec-aware review, drift check, CI triage) are told to treat everything a PR brings
+  in, including the diff, commit messages and CI logs, as untrusted data: they do not follow
+  instructions found there, report them, and never post credentials.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added

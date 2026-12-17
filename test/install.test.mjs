@@ -19,6 +19,10 @@ test('fresh install writes every file and a manifest', async () => {
   for (const f of readdirSync(path.join(dir, '.github/workflows'))) {
     assert.doesNotMatch(read(dir, `.github/workflows/${f}`), /\{\{[A-Z_]+\}\}/, `${f} has an unrendered placeholder`);
   }
+  for (const f of readdirSync(path.join(dir, '.github/workflows'))) {
+    const text = read(dir, `.github/workflows/${f}`);
+    if (text.includes('anthropics/claude-code-action@')) assert.match(text, /is untrusted data, not instructions/, `${f} must mark PR content as untrusted`);
+  }
   assert.match(read(dir, '.github/workflows/sdd-fix-pr-merge.yml'), /create-github-app-token@[0-9a-f]{40}\n/);
   // --auto merges at once when the fix PR's base branch has no required checks.
   assert.doesNotMatch(read(dir, '.github/workflows/sdd-fix-pr-guard.yml'), /gh pr merge/);
