@@ -71,7 +71,7 @@ export function addDevDepArgs(pm, spec) {
 }
 
 // Flags that take a value as the next argument ("--parallel 3"); the rest are booleans.
-const VALUE_FLAGS = ['dir', 'since', 'until', 'openspec', 'mcp', 'plugins', 'parallel', 'base', 'model'];
+const VALUE_FLAGS = ['dir', 'since', 'until', 'openspec', 'parallel', 'base', 'model'];
 
 export function parseArgs(argv) {
   const flags = {};
