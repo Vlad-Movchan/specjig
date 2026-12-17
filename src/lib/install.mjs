@@ -206,7 +206,7 @@ async function excludeMatcher(cwd) {
   return (rel) => !SEED.has(rel) && res.some((r) => r.test(rel));
 }
 
-const GITIGNORE = ['.env', '.env.*', '!.env.example', '*.pem', '*.key', '*.dump', '*.sdd-new', 'node_modules/'];
+const GITIGNORE = ['.env', '.env.*', '!.env.example', '*.pem', '*.key', '*.dump', '*.sdd-new', '.sdd/review/', 'node_modules/'];
 async function ensureGitignore(cwd, report) {
   const file = path.join(cwd, '.gitignore');
   const current = existsSync(file) ? await readFile(file, 'utf8') : '';
@@ -214,7 +214,7 @@ async function ensureGitignore(cwd, report) {
   const missing = GITIGNORE.filter((l) => !have.has(l));
   if (!missing.length) return;
   const sep = current && !current.endsWith('\n') ? '\n' : '';
-  await writeFile(file, `${current}${sep}${current ? '\n' : ''}# specjig: secrets never reach git\n${missing.join('\n')}\n`);
+  await writeFile(file, `${current}${sep}${current ? '\n' : ''}# specjig: secrets and scratch files never reach git\n${missing.join('\n')}\n`);
   report.written.push('.gitignore');
 }
 
