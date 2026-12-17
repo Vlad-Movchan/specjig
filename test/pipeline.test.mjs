@@ -1,11 +1,12 @@
 // End-to-end tests of the orchestrator against real git, with stand-ins for `claude` and `gh`.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { loadConfig } from '../src/lib/pipeline/config.mjs';
 import { repoPaths } from '../src/lib/pipeline/git.mjs';
 import { pipeline } from '../src/lib/pipeline/index.mjs';
@@ -283,4 +284,18 @@ test('clean removes the worktree and the state; --branch also the branch', async
   assert.equal(existsSync(path.join(t.base, 'wts', 'a')), false);
   assert.equal(t.git('branch', '--list', 'change/a'), '');
   assert.deepEqual(t.state().changes, {});
+});
+
+test('the fake claude counts calls per stage when stages run at the same time', async () => {
+  const base = mkdtempSync(path.join(os.tmpdir(), 'sdd-fake-'));
+  const log = path.join(base, 'claude.log');
+  const names = Array.from({ length: 8 }, (_, i) => `sdd:${'x'.repeat(i + 1)}:review:1`); // lengths differ, so overlapping writes would leave debris
+  const call = (name) => {
+    const p = promisify(execFile)(process.execPath, [path.join(FIXTURES, 'fake-claude.mjs'), '-p', '--name', name], { cwd: base, env: { ...process.env, FAKE_CLAUDE_LOG: log, FAKE_CLAUDE_SCENARIO: '' } });
+    p.child.stdin.end();
+    return p;
+  };
+  for (let round = 1; round <= 3; round++) await Promise.all(names.map(call));
+  const calls = readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  for (const name of names) assert.deepEqual(calls.filter((c) => c.name === name).map((c) => c.n), [1, 2, 3]);
 });

@@ -20,10 +20,12 @@ const [, id, stepName] = name.match(/^sdd:([^:]+):(.+)$/);
 const [kind, arg] = stepName.split(':');
 const scenario = process.env.FAKE_CLAUDE_SCENARIO ? JSON.parse(readFileSync(process.env.FAKE_CLAUDE_SCENARIO, 'utf8')) : {};
 
-const counter = path.join(path.dirname(process.env.FAKE_CLAUDE_LOG), 'calls.json');
-const counts = existsSync(counter) ? JSON.parse(readFileSync(counter, 'utf8')) : {};
-const n = (counts[name] = (counts[name] ?? 0) + 1);
-writeFileSync(counter, JSON.stringify(counts));
+// One counter file per name: parallel stages are separate processes, so a shared file would race.
+// The pipeline never runs the same stage twice at once.
+const counter = path.join(path.dirname(process.env.FAKE_CLAUDE_LOG), 'calls', encodeURIComponent(name));
+mkdirSync(path.dirname(counter), { recursive: true });
+const n = existsSync(counter) ? Number(readFileSync(counter, 'utf8')) + 1 : 1;
+writeFileSync(counter, String(n));
 let s = scenario[name];
 if (Array.isArray(s)) s = s[Math.min(n, s.length) - 1];
 s ??= kind === 'apply' ? { checkLayer: true, edits: { [`src/${arg}/${id}.js`]: `export const ${id.replace(/-/g, '_')} = 1;\n` }, commit: `feat(${id}): ${arg}` } : kind === 'fix' ? { edits: { [`src/fix-${id}.js`]: 'x\n' }, commit: `fix(${id}): review findings` } : {};
