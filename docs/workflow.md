@@ -14,9 +14,9 @@ refactors, dependency bumps and formatting don't need one and are committed with
 | 4 | Spec challenge (**high risk only**) | `spec-challenge` skill, clean context | `challenge.md`, specs updated |
 | 5 | Impact, tests, design | continue the change | `impact.md`, `tests.md`, `design.md` |
 | 6 | Tasks | grouped by layer `[backend]` / `[frontend]` | `tasks.md` |
-| 7 | Validate | `npx openspec validate <id> --strict` | green |
-| 8 | Apply, one layer per run | `/openspec-apply-change <id>` + "layer: backend"; TDD always | code + tests |
-| 9 | Review | `two-axis-review` (standards + spec); `/security-review` when high risk | findings fixed |
+| 7 | Validate | `npx openspec validate <id> --strict`; high risk or before a pipeline run: `plan-verifier` agent | green, no gaps |
+| 8 | Apply, one layer per run | `/openspec-apply-change <id>` + "layer: backend", or the `layer-implementer` agent; TDD always | code + tests |
+| 9 | Review | `change-review` skill (spec, standards, correctness; security when high risk); `/security-review` when high risk | findings verified and fixed |
 | 10 | PR | `change-pr` skill | PR with Change-Id and links |
 | 11 | Review comments | `receiving-code-review` skill | every comment accepted or rejected with a reason |
 | 12 | Archive (after merge) | `/openspec-archive-change <id>` | deltas merged into `specs/` |

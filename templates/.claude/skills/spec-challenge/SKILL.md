@@ -11,27 +11,21 @@ the user asks for it.
 The challenger must not share the author's context: assumptions the author made silently are
 exactly what this step exists to surface.
 
-## 1. Run the challenge in a fresh subagent
+## 1. Run the challenge in a fresh context
 
-Spawn a subagent with a **fresh context** (not a fork). Give it only:
-
-- the paths `openspec/changes/<id>/proposal.md` and `openspec/changes/<id>/specs/**`,
-- the paths of the main specs those deltas modify (`openspec/specs/<capability>/spec.md`),
-- this brief:
-
-> Use the `grilling` skill on this change. You are reviewing the proposal and delta specs, not
-> the code. Build the design tree from what the specs leave undecided. Look specifically for:
-> hidden assumptions; contradictions between requirements, or with the main specs; missing
-> edge cases (empty, max size, concurrency, retries, time zones, partial failure); undefined
-> error behavior; scenarios without a clear WHEN or THEN; requirements that cannot be tested;
-> security and privacy gaps (PII/PHI, authz, tenant boundary).
-> Look facts up in the repository yourself; ask only about decisions. Return every question with
-> your recommended answer and the requirement/scenario it concerns.
+Start the `spec-challenger` subagent (never a fork) with the change id and nothing else: no summary,
+no reasoning, no "we already considered". It is read-only and returns numbered questions, each with
+the requirement it concerns and a recommended answer.
 
 ## 2. Put the questions to the human
 
-Relay the subagent's rounds to the human in the `grilling` format (numbered, each with a
-recommended answer). Decisions are the human's. Keep going until the frontier is empty.
+A subagent cannot talk to the human, so you run the conversation, in the format of the `grilling`
+skill: one round of numbered questions, each with the recommended answer, then wait. Do not answer
+for the human and do not soften or drop a question because you know what you meant.
+
+When answers open new questions (the challenger's "Later" list, or an answer that changes the design),
+resolve what was decided (step 3), then start a new `spec-challenger` with the change id and the list
+of decisions so far. Stop when it returns "Nothing open" or only questions the human defers.
 
 ## 3. Resolve every finding
 

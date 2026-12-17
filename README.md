@@ -12,8 +12,10 @@ complete, opinionated setup to any repository:
 - `AGENTS.md` / `CLAUDE.md` with the change lifecycle, traceability and governance.
 - Guardrails: secrets and real data never reach the agent (permission rules and fail-closed
   hooks), a `Change-Id` trailer on every commit, tests and specs frozen for CI fix agents.
-- Pinned skills: TDD, systematic debugging, grilling, code review in both directions, plus
-  spec challenge, PR, trace and compaction skills.
+- Pinned skills: TDD, systematic debugging, verification, module design, grilling, answering reviews;
+  plus our own for spec challenge, change review, PR, trace and compaction.
+- Subagents with a fresh context: spec challenger, plan verifier, layer implementer, reviewer per axis,
+  finding verifier and refactorer. The reviewing ones are read-only.
 - GitHub workflows: spec gate, drift check, spec-aware review, security review, CI triage with
   fix PRs, release notes, Confluence export.
 - MCP servers and plugins you pick at `init`: the harness's pinned Playwright MCP plus the servers
@@ -69,7 +71,7 @@ become `${VAR}` references. Without a terminal, use `--mcp` and `--plugins`; see
 | Topic | |
 |-------|-|
 | [Workflow](docs/workflow.md) | Change lifecycle, the `sdd` schema, risk levels, traceability |
-| [Skills](docs/skills.md) | What is bundled and why (e.g. superpowers TDD over mattpocock `tdd`) |
+| [Skills and subagents](docs/skills.md) | What is bundled and why (e.g. superpowers TDD over mattpocock `tdd`) |
 | [CI workflows](docs/ci.md) | What runs where, which checks block, setup and cost controls |
 | [Governance](docs/governance.md) | Secrets, data, hooks, policy, cost and how each is checked |
 | [Updating](docs/updating.md) | Pins, how upstream bumps reach projects, file ownership, OpenSpec modes |
@@ -83,6 +85,7 @@ AGENTS.md, CLAUDE.md           your project facts + managed workflow/governance 
 .claude/settings.json          deny rules for secrets, ask for push/merge/publish, hooks, chosen plugins
 .claude/hooks/                 protect-secrets, prompt-guard, fix-mode-guard, commit-guard
 .claude/rules/                 security (PII/PHI, auth, tenant isolation), test data, openspec
+.claude/agents/                subagents: challenge, verify, implement, review, refactor
 .claude/skills/                pinned third-party skills, harness skills, OpenSpec skills
 .mcp.json                      chosen MCP servers: Playwright (pinned) and the ones you already use
 .githooks/commit-msg           Change-Id trailer for human commits

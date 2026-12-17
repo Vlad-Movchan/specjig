@@ -32,6 +32,7 @@ Created once by `init`, owned by the project afterwards. Read by hooks and CI sc
 | Project facts, commands, client restrictions | `AGENTS.md`, outside the markers | Loaded by Claude Code through `@AGENTS.md` in `CLAUDE.md` and read by other agents directly |
 | Rules | `.claude/rules/<name>.md` | Use `paths:` frontmatter to scope a rule to part of the codebase |
 | Skills | `.claude/skills/<name>/SKILL.md` | Don't use the names of harness skills |
+| Subagents | `.claude/agents/<name>.md` | Don't use the names of harness agents |
 | Permissions, hooks | `.claude/settings.json` | Merged on update: your entries stay, harness `sdd-*` hook entries are refreshed |
 | OpenSpec rules per artifact | `openspec/config.yaml` | `context`, `rules.<artifact>`, `operations.apply/archive.guidance` |
 | MCP servers | `.mcp.json` | Your entries are never changed by `update`; see below |
@@ -102,5 +103,5 @@ node .sdd/scripts/check-commit-msg.mjs "$1"
 ## Other agents
 
 `AGENTS.md` carries the full workflow and governance, so Codex, Cursor and others that read it
-follow the same process. The guardrail hooks and skills in `.claude/` are Claude Code specific;
+follow the same process. The guardrail hooks, skills and subagents in `.claude/` are Claude Code specific;
 OpenSpec can generate its commands for other tools with `openspec init --tools <tool>`.
