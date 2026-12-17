@@ -65,7 +65,8 @@ need no secrets; otherwise reference them as `${VAR}` in the config. Mention it 
 `templates/CLAUDE.md`.
 
 **Bump upstreams.** `npm run vendor:update` and `npm run openspec:bump`. The weekly
-`upstream-bump` workflow does this and opens a PR. Review the compare links it prints. When
+`upstream-bump` workflow does this and opens a PR; it needs **Settings → Actions → General → Allow
+GitHub Actions to create and approve pull requests**. Review the compare links it prints. When
 OpenSpec's `spec-driven` schema changed, port the relevant parts into
 `templates/openspec/schemas/sdd/` and run `npm run test:e2e`.
 

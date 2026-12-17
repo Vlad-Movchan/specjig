@@ -1,8 +1,8 @@
 {
   "repo": "obra/superpowers",
   "path": "skills/systematic-debugging",
-  "sha": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
   "license": "MIT",
-  "url": "https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging",
+  "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/systematic-debugging",
   "note": "Vendored by specjig. Do not edit; bump the pin in harness.lock.json instead."
 }

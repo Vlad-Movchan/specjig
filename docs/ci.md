@@ -95,6 +95,9 @@ in `harness.lock.json`). Without the app it merges with `GITHUB_TOKEN` and leave
 - **Pin actions.** The templates pin `claude-code-security-review` and `create-github-app-token`
   by SHA and `claude-code-action` by major tag (`harness.lock.json`). Pin to SHAs if your policy
   requires it.
+- **Prompt injection.** The agents read PR content that anyone with push access wrote, and they can
+  comment. Their prompts mark that content as untrusted data and their tools are allow-listed. This
+  lowers the risk but does not remove it: apply the agent labels only to PRs you would run CI on.
 - **Cost.** Agents run only on labels or after a cheap path filter, each with `--max-turns`.
 - **Disable a workflow** by deleting its file or listing it in `exclude` in `.sdd/harness.json`;
   `specjig update` will not bring it back. See [customizing.md](customizing.md).
