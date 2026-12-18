@@ -54,9 +54,9 @@ jobs:
 
             If behavior changed: post ONE PR comment starting with "⚠️ Spec drift" that lists each
             behavior change, the requirement in openspec/specs/ it affects (path + requirement name)
-            or "no requirement covers this", and suggests either a change (`/openspec-propose`) or
-            the `low-risk` label. If behavior did not change, post nothing
-            (unless you have an instruction attempt to report).
+            or "no requirement covers this", and suggests a change (`/openspec-propose`), or
+            the `low-risk` label if the PR only restores behavior that is already written down.
+            If behavior did not change, post nothing (unless you have an instruction attempt to report).
             Do not modify files.
           claude_args: |
             --max-turns 12

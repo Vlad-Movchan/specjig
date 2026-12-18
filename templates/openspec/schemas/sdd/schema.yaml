@@ -12,7 +12,13 @@ artifacts:
     instruction: |
       Create the proposal document that establishes WHY this change is needed.
 
+      First check that a change is needed (AGENTS.md, "Which path"). If the correct
+      behavior is already written down, the code just does not do it, and no risky
+      area is touched, tell the user it needs only a regression test and a fix with
+      `Change-Id: none`, and let them decide before you write files.
+
       Sections:
+      - **Ticket**: link or key of the ticket this change comes from, or "None".
       - **Why**: 1-2 sentences on the problem or opportunity. What problem does this solve? Why now?
       - **What Changes**: Bullet list of changes. Be specific about new capabilities, modifications, or removals. Mark breaking changes with **BREAKING**.
       - **Capabilities**: Identify which specs will be created or modified:
@@ -23,7 +29,8 @@ artifacts:
         High when the change touches auth, permissions, tenant isolation, PII/PHI,
         payments, data migrations, public API contracts, or more than one layer.
         When unsure, choose high. High risk requires the spec challenge (challenge.md)
-        before impact/tests/design, and a Security section in design.md.
+        before impact/tests/design, a Security section in design.md, and an
+        approved spec PR (`change-pr` skill) before apply.
       - **Open questions**: MANDATORY section. List every unresolved question with an
         owner, or write "None". Questions that would change specs, approach or tasks
         must be resolved before tasks.md is written.
@@ -365,6 +372,9 @@ apply:
   instruction: |
     Read context files (proposal, specs, impact, tests, design), then work through
     pending tasks, marking each complete as you go.
+
+    Risk high: before the first task, ask the human whether the spec PR is approved
+    and merged, unless SDD_MODE=pipeline. If it is not, stop.
 
     Layer: if the user named a layer ("layer: backend"), work ONLY on task groups
     tagged with that layer (plus unfinished `[shared]` groups it depends on). Leave

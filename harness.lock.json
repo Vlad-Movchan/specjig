@@ -59,5 +59,10 @@
     "anthropics/claude-code-action": "v1",
     "anthropics/claude-code-security-review": "0c6a49f1fa56a1d472575da86a94dbc1edb78eda",
     "actions/create-github-app-token": "64ab729a6294000f5aa4a4bc0b73d1f32bc45510"
+  },
+  "claudeCode": {
+    "$comment": "Used by the GitLab jobs; the GitHub action brings its own.",
+    "package": "@anthropic-ai/claude-code",
+    "version": "2.1.345"
   }
 }

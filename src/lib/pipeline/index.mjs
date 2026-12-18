@@ -20,7 +20,7 @@ export const PIPELINE_HELP = `Usage: specjig pipeline <command> [options]
     --all-ready     Run every ready change (asks first; --yes to skip the question)
     --parallel <n>  Agents at a time (default: pipeline.parallel or 2)
     --base <ref>    Branch the changes start from (default: HEAD)
-    --pr            Push each finished branch and open a draft PR (needs gh)
+    --pr            Push each finished branch and open a draft PR (needs gh, or glab on GitLab)
     --dry-run       Check readiness and conflicts only; start nothing
   status            Show every change in the pipeline and how to inspect its sessions
   clean <id…>       Remove the change's worktree and its pipeline state

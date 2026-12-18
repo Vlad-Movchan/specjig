@@ -8,7 +8,7 @@ import { detectPackageManager, log as defaultLog } from '../util.mjs';
 import { agentEnv, authEnv, claudeArgs, classify, parseCommandsTable, renderPrompt, runStage, tools } from './agent.mjs';
 import { layerDone, parseTaskGroups, readChange } from './change.mjs';
 import { checkCommits, git, guardDiff, prepareWorktree, refsSnapshot, treeOf } from './git.mjs';
-import { changeReader, openPr, prContent } from './pr.mjs';
+import { changeReader, openPr, prContent, projectCi } from './pr.mjs';
 import { checkReadiness, worktreePath } from './readiness.mjs';
 import { footprint, selectBatch } from './schedule.mjs';
 import { schemaFor } from './schemas.mjs';
@@ -333,7 +333,7 @@ async function executeStep(ctx, entry, step, slot, rec) {
         .pop();
       const minor = (entry.steps[lastReview]?.findings ?? []).filter((f) => f.severity !== 'blocking');
       const content = prContent({ change, read: changeReader(wt, entry.id), minor, steps: Object.keys(entry.steps) });
-      entry.pr = openPr({ wt, branch: entry.branch, prBase: entry.baseRef, content, git });
+      entry.pr = openPr({ wt, branch: entry.branch, prBase: entry.baseRef, content, git, ci: projectCi(root) });
       return { kind: 'done' };
     }
     return await agentStep(ctx, entry, step, slot, rec);

@@ -1,0 +1,26 @@
+# Managed by specjig. Spec-aware review: checks the code against the scenarios of the change(s) named in the
+# Change-Id trailers.
+# Start it by hand in the merge request's pipeline, or add the `ai-review` label to run it on every
+# push (cost control). Adding a label does not start a pipeline by itself.
+# Variables (docs/gitlab-ci.md): CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY, GITLAB_REVIEW_TOKEN.
+sdd:spec-review:
+  image: node:22
+  stage: test
+  needs: []
+  interruptible: true
+  timeout: 30 minutes
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_LABELS =~ /(^|,)\s*ai-review\s*(,|$)/
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+      allow_failure: true
+  variables:
+    GIT_DEPTH: "0"
+    SDD_CLAUDE_VERSION: "{{CLAUDE_CODE_VERSION}}"
+  script:
+    - node .sdd/scripts/gitlab/review.mjs spec
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths: [.sdd-ci/]

@@ -9,6 +9,8 @@ Skills installed by the harness (in `.claude/skills/`):
 
 | Need | Skill |
 |------|-------|
+| Fill in the project facts after `specjig init` | `project-setup` |
+| Get to know the project, or one area of it | `project-tour` (`/project-tour [area]`): a local page, then questions |
 | Stress-test a plan or a change proposal | `grilling`, `spec-challenge` (proposal + delta specs, high risk) |
 | Write code | `test-driven-development` (always) |
 | Fix a bug or failing test | `systematic-debugging` |
@@ -16,7 +18,7 @@ Skills installed by the harness (in `.claude/skills/`):
 | Design a module or interface (`design.md`) | `codebase-design` |
 | Review a change before the PR | `change-review` |
 | Security pass (PII/PHI, auth, tenant isolation) | built-in `/security-review`; rules in `.claude/rules/security.md` |
-| Open a PR | `change-pr` |
+| Open a PR: spec only, code, or a fix without a change | `change-pr` |
 | Answer review comments | `receiving-code-review` |
 | Explain why a line exists | `trace-why` |
 | Prune `openspec/specs/` | `spec-compaction` |

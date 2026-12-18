@@ -5,7 +5,7 @@ description: Review a change against its OpenSpec specs, the project's standards
 
 # Change review
 
-Step 9 of the change lifecycle. Separate reviewers, because code can pass one axis and fail another:
+Step 10 of the change lifecycle. Separate reviewers, because code can pass one axis and fail another:
 perfectly clean code that builds the wrong thing, or the right thing with a bug in it.
 
 You coordinate. Do not review the diff yourself: you probably wrote it, or watched it being written.

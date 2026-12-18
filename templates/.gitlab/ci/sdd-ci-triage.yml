@@ -1,0 +1,24 @@
+# Managed by specjig. When the pipeline of an MR labelled `ai-triage` fails, an agent classifies the
+# cause. For lint / format / types it opens a separate fix MR (labels ai-fix, low-risk) into the MR
+# branch. A dependency fix MR gets only ai-fix: a person merges it. Anything else gets a comment.
+# The agent has no shell and no GitLab token; a script checks its edits, commits them and opens the
+# MR. The pipeline stays red: the fix MR's own pipeline shows whether the fix works.
+# Variables (docs/gitlab-ci.md): CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY, GITLAB_FIX_TOKEN.
+sdd:ci-triage:
+  image: node:22
+  stage: .post
+  dependencies: []
+  timeout: 30 minutes
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_LABELS =~ /(^|,)\s*ai-triage\s*(,|$)/
+      when: on_failure
+  variables:
+    GIT_DEPTH: "0"
+    SDD_CLAUDE_VERSION: "{{CLAUDE_CODE_VERSION}}"
+  script:
+    - node .sdd/scripts/gitlab/triage.mjs
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths: [.sdd-ci/]

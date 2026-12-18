@@ -1,6 +1,7 @@
 # Managed by specjig. When CI fails on a PR labelled `ai-triage`, an agent classifies the
-# cause. For lint / format / types / dependencies it opens a separate fix PR (labels ai-fix,
-# low-risk) into the PR branch; anything else gets a classification comment for a human.
+# cause. For lint / format / types it opens a separate fix PR (labels ai-fix, low-risk) into the PR
+# branch. A dependency fix PR gets only ai-fix: a person merges it. Anything else gets a
+# classification comment for a human.
 # Guardrails: SDD_MODE=fix freezes tests and openspec/ (hook), sdd-fix-pr-guard re-checks the
 # diff, sdd-fix-pr-merge merges only after every check on the fix PR is green, --max-turns caps
 # cost.
@@ -66,8 +67,11 @@ jobs:
                - make the smallest fix; NEVER edit tests, snapshots, fixtures or openspec/ (a hook blocks it),
                - run the failing command locally to confirm it passes,
                - commit with trailer `Change-Id: none`, push the branch,
-               - open a PR into `${{ github.event.workflow_run.head_branch }}` with labels `ai-fix,low-risk`,
-                 body: classification, root cause, the command that now passes.
+               - open a PR into `${{ github.event.workflow_run.head_branch }}` with label `ai-fix`,
+                 body: classification, root cause, the command that now passes,
+               - lint / format / types only: also add the label `low-risk` (the PR then merges by
+                 itself when green). Never add it when a dependency manifest or lockfile changed; say
+                 in the body that a person has to review and merge it.
             4. Otherwise do not change code. Comment on PR #${{ steps.pr.outputs.number }}: classification,
                evidence (log excerpt without secrets), suspected cause, suggested next step.
             Stop after two failed attempts at the same fix and report instead.

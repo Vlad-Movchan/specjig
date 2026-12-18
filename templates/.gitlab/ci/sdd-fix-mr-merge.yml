@@ -1,0 +1,17 @@
+# Managed by specjig. Merges low-risk fix MRs of the triage agent (labels ai-fix + low-risk) into the
+# MR branches they fix, once their whole pipeline is green (.sdd/scripts/gitlab/fix-mr-merge.mjs
+# decides). Runs only on the default branch, from a pipeline schedule with the variable
+# SDD_SCHEDULE=fix-mr-merge, so a merge request cannot change these rules or read the merge token.
+# Variable (docs/gitlab-ci.md): GITLAB_MERGE_TOKEN, masked and PROTECTED.
+sdd:fix-mr-merge:
+  image: node:22
+  stage: test
+  needs: []
+  timeout: 10 minutes
+  resource_group: sdd-fix-mr-merge
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $SDD_SCHEDULE == "fix-mr-merge"
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - node .sdd/scripts/gitlab/fix-mr-merge.mjs

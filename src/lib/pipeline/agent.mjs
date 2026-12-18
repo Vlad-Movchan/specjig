@@ -45,6 +45,7 @@ const WRITE_TOOLS = ['Edit', 'MultiEdit', 'Write', 'Bash(git add *)', 'Bash(git 
 export const DENY = [
   'Bash(git push *)',
   'Bash(gh *)',
+  'Bash(glab *)',
   'Bash(npx openspec archive *)',
   'Bash(openspec archive *)',
   'Bash(git worktree *)',
@@ -78,7 +79,7 @@ export function tools(kind, cfg, commands) {
 }
 
 const API_AUTH = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX', 'CLAUDE_CODE_USE_FOUNDRY'];
-const CREDENTIALS = ['SSH_AUTH_SOCK', 'GH_TOKEN', 'GITHUB_TOKEN', 'GH_ENTERPRISE_TOKEN', 'GITHUB_ENTERPRISE_TOKEN'];
+const CREDENTIALS = ['SSH_AUTH_SOCK', 'GH_TOKEN', 'GITHUB_TOKEN', 'GH_ENTERPRISE_TOKEN', 'GITHUB_ENTERPRISE_TOKEN', 'GITLAB_TOKEN', 'GITLAB_ACCESS_TOKEN', 'OAUTH_TOKEN'];
 // Applied like `git -c`: they override repository and global config, so the agent's git cannot
 // reach credential helpers or ssh keys, and no background gc races the parallel worktrees.
 // Without the ssh agent, ssh/gpg commit signing would fail every agent commit, so it is off;
@@ -110,6 +111,7 @@ export function agentEnv(env, { auth, id, stage, slot, worktree, repoRoot, workt
   Object.assign(out, {
     GIT_TERMINAL_PROMPT: '0',
     GH_CONFIG_DIR: ghConfigDir,
+    GLAB_CONFIG_DIR: ghConfigDir,
     SDD_MODE: 'pipeline',
     SDD_CHANGE_ID: id,
     SDD_STAGE: stage,

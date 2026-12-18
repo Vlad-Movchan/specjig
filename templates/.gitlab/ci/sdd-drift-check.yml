@@ -1,0 +1,22 @@
+# Managed by specjig. Warning only: domain code changed without a delta spec and without the
+# low-risk label. A path filter runs first; the agent runs only when the filter fires and judges
+# meaning, not syntax (refactors and renames are not drift).
+# Variables (docs/gitlab-ci.md): CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY, GITLAB_REVIEW_TOKEN.
+sdd:drift-check:
+  image: node:22
+  stage: test
+  needs: []
+  interruptible: true
+  timeout: 15 minutes
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    GIT_DEPTH: "0"
+    SDD_CLAUDE_VERSION: "{{CLAUDE_CODE_VERSION}}"
+  script:
+    - node .sdd/scripts/gitlab/review.mjs drift
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths: [.sdd-ci/]
