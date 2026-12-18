@@ -3,9 +3,11 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { readJson } from '../util.mjs';
 import { section, stripComments } from './change.mjs';
 
 export const ghBin = () => process.env.SPECJIG_GH_BIN || 'gh';
+export const glabBin = () => process.env.SPECJIG_GLAB_BIN || 'glab';
 
 const firstSentences = (text, n = 3) =>
   (stripComments(text ?? '').replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+(\s|$)/g) ?? [stripComments(text ?? '').trim()]).slice(0, n).join('').trim();
@@ -81,20 +83,49 @@ export const changeReader = (wt, id) => (rel) => {
   }
 };
 
-function gh(args, { cwd, input }) {
-  const r = spawnSync(ghBin(), args, { cwd, input, encoding: 'utf8' });
-  if (r.error?.code === 'ENOENT') throw new Error('gh not found: install the GitHub CLI to use --pr');
+/** CI provider the harness was installed for. */
+export const projectCi = (root) => {
+  try {
+    return readJson(path.join(root, '.sdd', 'manifest.json')).ci ?? 'github';
+  } catch {
+    return 'github';
+  }
+};
+
+function tool(bin, args, { cwd, input }) {
+  const r = spawnSync(bin, args, { cwd, input, encoding: 'utf8' });
+  if (r.error?.code === 'ENOENT') throw new Error(`${bin} not found: install it to use --pr`);
   return { ok: r.status === 0, out: (r.stdout ?? '').trim(), err: (r.stderr ?? '').trim() };
 }
 
-/** Pushes the branch with the user's own credentials and opens a draft PR, unless one exists. */
-export function openPr({ wt, branch, prBase, content, git }) {
+/** Pushes the branch with the user's own credentials and opens a draft PR (or MR), unless one exists. */
+export function openPr({ wt, branch, prBase, content, git, ci = 'github' }) {
   git(wt, ['push', '-u', 'origin', `${branch}:${branch}`]);
-  const existing = gh(['pr', 'view', branch, '--json', 'url', '--jq', '.url'], { cwd: wt });
+  const open = ci === 'gitlab' ? openGitlabMr : openGithubPr;
+  return open({ wt, branch, prBase, content, git });
+}
+
+function openGithubPr({ wt, branch, prBase, content }) {
+  const gh = (args, opts) => tool(ghBin(), args, { cwd: wt, ...opts });
+  const existing = gh(['pr', 'view', branch, '--json', 'url', '--jq', '.url']);
   if (existing.ok && existing.out) return existing.out;
   const args = ['pr', 'create', '--draft', '--head', branch, '--base', prBase, '--title', content.title, '--body-file', '-'];
   for (const l of content.labels) args.push('--label', l);
-  const created = gh(args, { cwd: wt, input: content.body });
+  const created = gh(args, { input: content.body });
   if (!created.ok) throw new Error(`gh pr create failed: ${created.err || created.out}`);
   return created.out.split('\n').pop();
+}
+
+function openGitlabMr({ wt, branch, prBase, content, git }) {
+  // Named explicitly: in a fork, glab can pick the project the fork was made from.
+  const project = git(wt, ['remote', 'get-url', 'origin']).trim();
+  const glab = (args, opts) => tool(glabBin(), [...args, '--repo', project], { cwd: wt, ...opts });
+  const existing = glab(['mr', 'list', '--source-branch', branch, '--output', 'json']);
+  const url = existing.ok && existing.out ? JSON.parse(existing.out)[0]?.web_url : null;
+  if (url) return url;
+  const args = ['mr', 'create', '--draft', '--yes', '--head', project, '--source-branch', branch, '--target-branch', prBase, '--title', content.title, '--description-file', '-'];
+  for (const l of content.labels) args.push('--label', l);
+  const created = glab(args, { input: content.body });
+  if (!created.ok) throw new Error(`glab mr create failed: ${created.err || created.out}`);
+  return created.out.match(/https?:\/\/\S+\/merge_requests\/\d+/)?.[0] ?? created.out.split('\n').pop();
 }

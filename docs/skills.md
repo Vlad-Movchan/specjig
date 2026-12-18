@@ -14,7 +14,7 @@
 | `project-tour` | ours | Shows a newcomer the project as a local page, then asks questions about it. The agent writes the content, `project-tour.mjs` builds the page and fails on quotes that are not in the code. Checked `visual-explainer` (general purpose, can upload pages) and `walkthrough` (no license) first |
 | `spec-challenge` | ours | Step 4: the `spec-challenger` agent questions proposal + delta specs, the main session runs the rounds with you in `grilling` format; resolution table; writes `challenge.md` |
 | `change-review` | ours | Step 10: one read-only reviewer per axis (spec, standards, correctness, security), findings verified before anyone fixes them |
-| `change-pr` | ours | Thin `gh pr create` wrapper for three kinds of PR (spec only, code, fix without a change): Change-Id check, links to change/specs/tests |
+| `change-pr` | ours | Thin `gh pr create` (GitLab: `glab mr create`) wrapper for three kinds of PR (spec only, code, fix without a change): Change-Id check, links to change/specs/tests |
 | `trace-why` | ours | git blame → commit → Change-Id → change folder |
 | `spec-compaction` | ours | Prune `specs/` via a REMOVED/MODIFIED change with test evidence. Checked `sdd-spec-gc` and `spec-compact` first; neither uses test coverage |
 

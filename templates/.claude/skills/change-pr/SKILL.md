@@ -1,19 +1,19 @@
 ---
 name: change-pr
-description: Open a GitHub pull request in one of three forms - a spec PR (only the OpenSpec change folder, for review before code), the code PR of a change, or the PR of a fix that needs no change - with Change-Id trailers on every commit and links to the change, its specs and tests. Use when the user asks to open, create or prepare a PR, or to send a spec for review.
+description: Open a {{FORGE}} {{PULL_REQUEST}} in one of three forms - a spec PR (only the OpenSpec change folder, for review before code), the code PR of a change, or the PR of a fix that needs no change - with Change-Id trailers on every commit and links to the change, its specs and tests. Use when the user asks to open, create or prepare a PR, or to send a spec for review.
 ---
 
 # PR for a change
 
-Thin wrapper over `gh pr create` that makes the PR traceable to its OpenSpec change.
-
+Thin wrapper over `{{PR_CREATE}}` that makes the PR traceable to its OpenSpec change.
+{{PR_HOWTO}}
 | Form | When | Sections |
 |------|------|----------|
 | Spec PR | the change folder is complete and no code is written yet; required for `Risk: high` | 1, 2, 3 |
 | Code PR | the change, or one layer of it, is implemented | 1, 2, 4 |
 | No change | a fix or refactor that needs no change (AGENTS.md, "Which path") | 2, 5 |
 
-Push and `gh pr create` need the human's approval in every form.
+Push and `{{PR_CREATE}}` need the human's approval in every form.
 
 ## 1. Identify the change
 
@@ -99,7 +99,7 @@ Title: `<type>(<capability>): <summary>`. Labels: `low-risk` when the proposal s
 - [ ] No PII/PHI or secrets in code, tests, logs, fixtures
 ```
 
-Use relative links: GitHub resolves them against the PR branch.
+Use relative links: {{FORGE}} resolves them against the PR branch.
 
 ## 5. PR without a change
 

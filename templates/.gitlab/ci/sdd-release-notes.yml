@@ -1,0 +1,16 @@
+# Managed by specjig. Release notes from openspec/changes/archive/: for a tag, or for a period when a
+# pipeline is started by hand on the default branch with SDD_SINCE (and SDD_UNTIL), YYYY-MM-DD.
+sdd:release-notes:
+  image: node:22
+  stage: test
+  needs: []
+  timeout: 5 minutes
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $SDD_SINCE
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - node .sdd/scripts/gitlab/release-notes.mjs
+  artifacts:
+    paths: [release-notes.md]

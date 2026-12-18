@@ -9,7 +9,7 @@ Created once by `init`, owned by the project afterwards. Read by hooks and CI sc
 
 | Key | Used by | Meaning |
 |-----|---------|---------|
-| `exclude` | `init`, `update` | Globs of harness files to leave out, e.g. `".github/workflows/sdd-confluence-sync.yml"`, `".claude/skills/spec-compaction/**"` |
+| `exclude` | `init`, `update` | Globs of harness files to leave out, e.g. `".github/workflows/sdd-confluence-sync.yml"`, `".gitlab/ci/sdd-confluence-sync.yml"`, `".claude/skills/spec-compaction/**"` |
 | `layers` | agents (`impact`, `tasks`) | Layer name → path globs. Tasks are grouped and applied per layer |
 | `domainPaths` | drift check | Code whose behavior specs describe |
 | `ignoreForDrift` | drift check | Paths inside `domainPaths` that never count as drift (tests, docs, snapshots) |

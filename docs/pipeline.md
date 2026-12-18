@@ -97,7 +97,8 @@ pauses when a session hits the limit. Rerun after the reset time it prints. On a
    the checks that must pass before a branch is done (for example `["npm test", "npm run lint"]`).
    Worktrees get no `.env` files: tests must run without real secrets.
 4. With `--pr`: `gh` logged in, the base branch pushed, and the `low-risk` label created
-   (`npx specjig github-setup`).
+   (`npx specjig github-setup`). On GitLab: a current `glab` (1.140 is known to have the flags used)
+   and `npx specjig gitlab-setup`.
 
 ### Settings (`.sdd/harness.json` → `pipeline`)
 
@@ -126,9 +127,9 @@ Agents run with `--permission-mode dontAsk`: anything not allowed is denied, and
 
 | Layer | What it does |
 |-------|--------------|
-| Allow and deny lists | Allow: read tools, edits, git add/commit/diff/log, read-only OpenSpec commands, your Commands table. Deny: push, `gh`, archive, worktree/rebase/merge/switch/config, nested `claude`, web tools, subagents |
+| Allow and deny lists | Allow: read tools, edits, git add/commit/diff/log, read-only OpenSpec commands, your Commands table. Deny: push, `gh`, `glab`, archive, worktree/rebase/merge/switch/config, nested `claude`, web tools, subagents |
 | Pipeline guard hook | Registered by the orchestrator from the specjig package, so agents cannot edit it. Blocks writes outside the worktree and to `openspec/`, harness, CI and instruction files; branch switches, history rewrites, `--no-verify`, and commits without the change's `Change-Id`. Review stages are read-only |
-| Agent environment | No `SSH_AUTH_SOCK`, `GH_TOKEN` or `GITHUB_TOKEN`; empty `gh` config; git credential helpers and `core.sshCommand` disabled; no background git gc. Agent commits are not signed (signing keys are out of reach); if your branch rules require signed commits, squash-merge in GitHub, which signs the merge |
+| Agent environment | No `SSH_AUTH_SOCK`, GitHub or GitLab tokens; empty `gh` config; git credential helpers and `core.sshCommand` disabled; no background git gc. Agent commits are not signed (signing keys are out of reach); if your branch rules require signed commits, squash-merge in GitHub, which signs the merge |
 | Post-stage check | The orchestrator verifies the branch and its diff after every stage; this is the check that counts |
 | Push and PR | Only the orchestrator pushes, with your credentials, after every commit's trailer is verified |
 

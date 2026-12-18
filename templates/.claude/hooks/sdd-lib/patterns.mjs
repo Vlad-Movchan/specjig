@@ -23,7 +23,7 @@ const SECRET_BASENAME = [
 ];
 
 // Directories that hold secrets or real (non-synthetic) data.
-const SECRET_DIR = /(^|\/)(\.ssh|\.aws|\.gnupg|\.docker|\.kube|secrets?|dumps?|backups?|data\/(real|prod|production|raw|pii|phi))(\/|$)/i;
+const SECRET_DIR = /(^|\/)(\.ssh|\.aws|\.gnupg|\.docker|\.kube|\.config\/glab-cli|secrets?|dumps?|backups?|data\/(real|prod|production|raw|pii|phi))(\/|$)/i;
 
 const ALLOWED = [/\.example$/i, /\.sample$/i, /\.template$/i, /(^|\/)test\/fixtures\/certs\//i];
 
@@ -79,6 +79,8 @@ const ENV_DUMP = [
   /\/proc\/[^\s/]+\/environ/,
   /\bdocker\s+(inspect|exec\b.*\benv\b)/,
   /\bgh\s+auth\s+token\b/,
+  /\bglab\s+auth\s+status\b.*\s(--show-token|-t)\b/,
+  /\bglab\s+config\s+get\b.*\btoken\b/,
   /\bgit\s+config\b.*\bcredential/,
   /\bsecurity\s+find-(generic|internet)-password\b/,
 ];
@@ -105,6 +107,7 @@ export function protectedCommand(cmd, cwd = process.cwd()) {
 export const SECRET_PATTERNS = [
   ['AWS access key', /\b(AKIA|ASIA)[0-9A-Z]{16}\b/],
   ['GitHub token', /\b(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})\b/],
+  ['GitLab token', /\bgl(pat|oas|dt|rtr?|cbt|ptt|ft|imt|agent|wt|soat|ffct)-[A-Za-z0-9_-]{16,}/],
   ['Anthropic API key', /\bsk-ant-[A-Za-z0-9_-]{20,}/],
   ['OpenAI API key', /\bsk-(proj-)?[A-Za-z0-9]{32,}\b/],
   ['Slack token', /\bxox[abprs]-[A-Za-z0-9-]{10,}/],

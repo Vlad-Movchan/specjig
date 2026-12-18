@@ -16,8 +16,8 @@ complete, opinionated setup to any repository:
   plus our own for project setup, project tour, spec challenge, change review, PR, trace and compaction.
 - Subagents with a fresh context: spec challenger, plan verifier, layer implementer, reviewer per axis,
   finding verifier and refactorer. The reviewing ones are read-only.
-- GitHub workflows: spec gate, drift check, spec-aware review, security review, CI triage with
-  fix PRs, release notes, Confluence export.
+- CI for GitHub Actions or GitLab (`--ci gitlab`): spec gate, drift check, spec-aware review,
+  security review, CI triage with fix PRs, release notes, Confluence export.
 
 Every upstream piece is pinned and moves only through a reviewed bump. Projects get it with
 `specjig update`, which never overwrites local edits.
@@ -41,7 +41,8 @@ Then:
 1. In Claude Code, run `/project-setup`. It fills the TODOs in `AGENTS.md`, `openspec/config.yaml` and
    `.sdd/harness.json` and checks them. If you are new to the project, run `/project-tour` next.
 2. Give CI access to the Claude API with [workload identity federation](docs/ci.md#claude-api-access)
-   (no stored API key), then run `npx specjig github-setup` to create the labels.
+   (no stored API key), then run `npx specjig github-setup` to create the labels. On GitLab, install
+   with `--ci gitlab` and follow [GitLab CI](docs/gitlab-ci.md).
 3. In Claude Code, start a change with `/openspec-propose`.
 
 The harness needs Node 20+ and works in any repository. A non-JS project gets a tooling-only
@@ -53,11 +54,12 @@ The harness needs Node 20+ and works in any repository. A non-JS project gets a 
 
 | Command | What it does |
 |---------|--------------|
-| `specjig init [--openspec install\|existing]` | Sets up OpenSpec, installs harness files, enables the `commit-msg` hook, updates `.gitignore` |
-| `specjig update [--openspec …]` | Re-applies files after upgrading the package; keeps local edits (`<file>.sdd-new` on conflict) |
+| `specjig init [--openspec install\|existing] [--ci github\|gitlab]` | Sets up OpenSpec, installs harness files, enables the `commit-msg` hook, updates `.gitignore` |
+| `specjig update [--openspec …] [--ci …]` | Re-applies files after upgrading the package; keeps local edits (`<file>.sdd-new` on conflict) |
 | `specjig check` | Shows the project, pinned and latest versions of the harness, OpenSpec and skills |
 | `specjig audit-secrets [paths…]` | Scans this project's Claude transcripts and the given logs for leaked secrets |
 | `specjig github-setup` | Creates the PR labels the workflows use |
+| `specjig gitlab-setup` | Creates the labels on GitLab and checks `.gitlab-ci.yml` and the CI/CD variables |
 | `specjig pipeline run <id…> [--parallel N] [--pr]` | Implements approved changes in parallel with headless Claude Code agents on your subscription: one worktree and branch per change, apply → review → fix → verify, no human in between |
 
 ## Documentation
@@ -86,7 +88,7 @@ openspec/schemas/sdd/          the sdd schema
 openspec/config.yaml           project context and per-artifact rules
 .sdd/harness.json              layers, domain paths, frozen paths, opt-outs
 .sdd/scripts/                  CI helpers
-.github/workflows/sdd-*.yml    CI workflows
+.github/workflows/sdd-*.yml    CI workflows (GitLab: .gitlab/ci/sdd-*.yml)
 ```
 
 ## Limits

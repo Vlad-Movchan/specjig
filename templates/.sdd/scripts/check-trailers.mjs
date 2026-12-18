@@ -2,7 +2,7 @@
 // Managed by specjig. CI: every commit in base..head carries a valid Change-Id trailer.
 // Usage: node .sdd/scripts/check-trailers.mjs <base-sha> [head-sha]
 import { checkMessage } from '../../.claude/hooks/sdd-lib/change-id.mjs';
-import { git, setOutput } from './lib.mjs';
+import { annotation, git, setOutput } from './lib.mjs';
 
 const [base, head = 'HEAD'] = process.argv.slice(2);
 if (!base) throw new Error('usage: check-trailers.mjs <base> [head]');
@@ -20,7 +20,7 @@ for (const sha of shas) {
 
 setOutput('change_ids', [...ids].join(' '));
 if (failures.length) {
-  console.error(`::error::${failures.length} commit(s) without a valid Change-Id trailer`);
+  console.error(annotation('error', `${failures.length} commit(s) without a valid Change-Id trailer`));
   console.error(failures.join('\n'));
   process.exit(1);
 }

@@ -1,0 +1,15 @@
+# Managed by specjig. Fix MRs from the triage agent may not touch tests, specs, harness or CI files;
+# a fix that changes dependencies also fails here, because a person merges it. Merging is not done
+# here: sdd:fix-mr-merge does it from the default branch and repeats this check.
+sdd:fix-mr-guard:
+  image: node:22
+  stage: test
+  needs: []
+  interruptible: true
+  timeout: 5 minutes
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_LABELS =~ /(^|,)\s*ai-fix\s*(,|$)/
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - node .sdd/scripts/fix-pr-guard.mjs "$CI_MERGE_REQUEST_DIFF_BASE_SHA" "${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA:-$CI_COMMIT_SHA}"

@@ -1,10 +1,17 @@
 // Managed by specjig. Helpers shared by the CI scripts.
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { globToRegExp } from '../../.claude/hooks/sdd-lib/patterns.mjs';
 
 export const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).trim();
+
+/** True when the module was started directly, not imported by another script. */
+export const isMain = (meta) => Boolean(process.argv[1]) && fileURLToPath(meta.url) === realpathSync(process.argv[1]);
+
+/** A log line GitHub turns into an annotation. GitLab has none, so there it is plain text. */
+export const annotation = (level, text) => (process.env.GITLAB_CI ? `${level.toUpperCase()}: ${text}` : `::${level}::${text}`);
 
 export function config(cwd = process.cwd()) {
   const f = path.join(cwd, '.sdd', 'harness.json');

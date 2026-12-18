@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { chooseCi, gitlabCiProblems, wireGitlabCi } from './lib/ci.mjs';
 import { setupGitHooks } from './lib/git-hooks.mjs';
 import { applyFiles, printReport } from './lib/install.mjs';
 import { chooseMode, ciVersion, compatibilityWarning, describe, detectOpenspec, runOpenspec } from './lib/openspec.mjs';
@@ -30,6 +31,7 @@ Commands:
   check           Show installed vs pinned vs latest versions (harness, OpenSpec, skills)
   audit-secrets   Scan Claude session transcripts (and --paths) for leaked secrets
   github-setup    Create the PR labels the CI workflows use (needs gh)
+  gitlab-setup    The same for GitLab: labels, .gitlab-ci.yml and CI/CD variables (needs glab)
   pipeline        Run approved changes in parallel with headless agents ("specjig pipeline help")
 
 Options:
@@ -37,6 +39,7 @@ Options:
   --openspec <mode>  install: the harness pins and bumps OpenSpec (default for new projects)
                      existing: keep the project's own OpenSpec; only add schema, skills, hooks, CI
                      (asked interactively when OpenSpec is already present; remembered for update)
+  --ci <provider>    github (default) or gitlab: which CI files to install; remembered for update
   --skip-install     Do not install @fission-ai/openspec as a devDependency (install mode)
   --no-package-json  Do not create a package.json in non-JS projects
   --no-git-hooks     Do not set core.hooksPath to .githooks
@@ -59,6 +62,8 @@ export async function main(argv) {
       return auditSecrets(cwd, positional.slice(1));
     case 'github-setup':
       return githubSetup(cwd);
+    case 'gitlab-setup':
+      return gitlabSetup(cwd);
     case 'pipeline':
       return pipeline(cwd, positional.slice(1), flags);
     case '--version':
@@ -153,15 +158,24 @@ function checkSchema(cwd, openspecEntry) {
   }
 }
 
+const NEXT_CI = {
+  github: `GitHub: set up workload identity federation for the Claude API (docs/ci.md; no stored key),
+     add CONFLUENCE_* for the export if needed, then: npx specjig github-setup`,
+  gitlab: `GitLab: add the CI/CD variables CLAUDE_CODE_OAUTH_TOKEN and GITLAB_REVIEW_TOKEN (docs/gitlab-ci.md),
+     CONFLUENCE_* for the export if needed, then: npx specjig gitlab-setup`,
+};
+
 async function init(cwd, flags) {
   log.info(`specjig ${pkgVersion()} → ${cwd}`);
   log.step('1. OpenSpec');
   const manifestFile = path.join(cwd, '.sdd', 'manifest.json');
   const manifest = existsSync(manifestFile) ? readJson(manifestFile) : null;
+  const ci = chooseCi(cwd, { flag: flags.ci, previous: manifest?.ci ?? (manifest && 'github') });
   const openspecEntry = await setupOpenspec(cwd, flags, { previous: manifest?.openspec?.mode, isUpdate: false });
 
   log.step('2. Harness files');
-  printReport(await applyFiles(cwd, { openspec: openspecEntry }));
+  printReport(await applyFiles(cwd, { openspec: openspecEntry, ci }));
+  if (ci === 'gitlab') await wireGitlabCi(cwd);
   checkSchema(cwd, openspecEntry);
 
   log.step('3. Git');
@@ -171,8 +185,7 @@ async function init(cwd, flags) {
   log.info(`  1. In Claude Code, run /project-setup: it fills the TODOs in AGENTS.md, openspec/config.yaml and
      .sdd/harness.json and checks them. New to the project? Run /project-tour too.
   2. Validate the schema:      npx openspec schema validate sdd
-  3. GitHub: set up workload identity federation for the Claude API (docs/ci.md; no stored key),
-     add CONFLUENCE_* for the export if needed, then: npx specjig github-setup
+  3. ${NEXT_CI[ci]}
   4. Commit everything except .env files. Start a change with /openspec-propose in Claude Code.`);
 }
 
@@ -183,12 +196,15 @@ async function update(cwd, flags) {
   log.info(`specjig ${before.harnessVersion} → ${pkgVersion()}`);
 
   log.step('1. OpenSpec');
+  const ci = chooseCi(cwd, { flag: flags.ci, previous: before.ci ?? 'github' });
   // Manifests from 0.1.0 have no openspec.mode: the harness managed OpenSpec then.
   const previous = before.openspec?.mode ?? 'install';
   const openspecEntry = await setupOpenspec(cwd, flags, { previous, isUpdate: true });
 
   log.step('2. Harness files');
-  printReport(await applyFiles(cwd, { isUpdate: true, openspec: openspecEntry }));
+  printReport(await applyFiles(cwd, { isUpdate: true, openspec: openspecEntry, ci }));
+  if (ci === 'gitlab') await wireGitlabCi(cwd);
+  else if (before.ci === 'gitlab') log.warn("remove the '.gitlab/ci/sdd-*.yml' include from .gitlab-ci.yml: those files are gone");
   checkSchema(cwd, openspecEntry);
   setupGitHooks(cwd, flags);
   log.info('\nReview with "git diff", run "npx openspec validate --all --strict", then commit with "Change-Id: none".');
@@ -301,4 +317,49 @@ function checkMergeApp(cwd) {
   if (id && key) log.ok('fix-PR merge app');
   else if (id || key) log.warn('fix-PR merge app is incomplete: set both the SDD_MERGE_APP_CLIENT_ID variable and the SDD_MERGE_APP_PRIVATE_KEY secret');
   else log.info('Fix PRs merge with GITHUB_TOKEN, so CI on the PR they land in needs a manual restart. To avoid it, set up a merge app: docs/ci.md#fix-pr-merge');
+}
+
+// ---------------------------------------------------------------------------------------
+const GITLAB_VARIABLES = [
+  { name: 'GITLAB_REVIEW_TOKEN', protected: false, use: 'drift check and reviews: project access token, role Reporter, scope api' },
+  { name: 'GITLAB_FIX_TOKEN', protected: false, use: 'CI triage: project access token, role Developer, scope api' },
+  { name: 'GITLAB_MERGE_TOKEN', protected: true, use: 'fix MR merge: project access token, role Developer, scope api' },
+];
+
+async function gitlabSetup(cwd) {
+  const glab = process.env.SPECJIG_GLAB_BIN || 'glab';
+  const list = (kind) => {
+    const out = tryRun(glab, [kind, 'list', '--per-page', '100', '--output', 'json'], { cwd });
+    return out === null ? null : JSON.parse(out || '[]');
+  };
+  const have = list('label');
+  if (!have) throw new Error('glab cannot read this project: run "glab auth login", and check the token\'s permissions and "git remote -v".');
+  const labels = new Set(have.map((l) => l.name));
+  for (const [name, color, description] of LABELS) {
+    if (!labels.has(name)) run(glab, ['label', 'create', '--name', name, '--color', `#${color}`, '--description', description.replace(/\bPR(s?)\b/g, 'MR$1')], { cwd, quiet: true });
+    log.ok(`label ${name}`);
+  }
+
+  const ciFile = path.join(cwd, '.gitlab-ci.yml');
+  const problems = existsSync(ciFile) ? gitlabCiProblems(readFileSync(ciFile, 'utf8')) : ['missing: run "specjig update --ci gitlab"'];
+  for (const p of problems) log.warn(`.gitlab-ci.yml: ${p}`);
+  if (!problems.length) log.ok('.gitlab-ci.yml includes the sdd jobs');
+
+  // Only names and settings are used; values are never printed.
+  const variables = list('variable');
+  if (!variables) return log.warn('cannot read the CI/CD variables (needs the Maintainer role); check them in Settings → CI/CD → Variables: docs/gitlab-ci.md');
+  const byName = new Map(variables.map((v) => [v.key, v]));
+  const login = byName.get('CLAUDE_CODE_OAUTH_TOKEN') ?? byName.get('ANTHROPIC_API_KEY');
+  if (!login) log.warn('no Claude login: add CLAUDE_CODE_OAUTH_TOKEN (from "claude setup-token") or ANTHROPIC_API_KEY');
+  for (const [v, wanted] of [[login, { protected: false }], ...GITLAB_VARIABLES.map((w) => [byName.get(w.name), w])]) {
+    if (!v) {
+      if (wanted.name) log.info(`  - ${wanted.name} is not set (${wanted.use})`);
+      continue;
+    }
+    if (!v.masked) log.warn(`${v.key} is not masked: it can appear in job logs`);
+    if (wanted.protected && !v.protected) log.warn(`${v.key} must be protected: otherwise a merge request pipeline can read it`);
+    else if (!wanted.protected && v.protected) log.warn(`${v.key} is protected, so merge request pipelines do not see it`);
+    else if (v.masked) log.ok(v.key);
+  }
+  log.info('\nFix MRs merge from a pipeline schedule with the variable SDD_SCHEDULE=fix-mr-merge: docs/gitlab-ci.md');
 }

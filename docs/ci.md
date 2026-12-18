@@ -1,5 +1,7 @@
 # CI workflows
 
+This page describes the GitHub workflows. For GitLab, see [gitlab-ci.md](gitlab-ci.md).
+
 | Workflow | Trigger | Blocking | Notes |
 |----------|---------|----------|-------|
 | `sdd-spec-gate` | every PR | yes | `openspec validate --all --strict` + Change-Id trailer on every commit |

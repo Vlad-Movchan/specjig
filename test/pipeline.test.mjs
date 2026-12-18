@@ -62,6 +62,8 @@ function setup(changes = {}) {
   const ghLog = path.join(base, 'gh.log');
   writeFileSync(log, '');
   writeFileSync(ghLog, '');
+  const glabLog = path.join(base, 'glab.log');
+  writeFileSync(glabLog, '');
   const scenarioFile = path.join(base, 'scenario.json');
   const env = {
     SPECJIG_CLAUDE_BIN: wrapper(base, 'claude', 'fake-claude.mjs'),
@@ -69,6 +71,8 @@ function setup(changes = {}) {
     FAKE_CLAUDE_LOG: log,
     FAKE_CLAUDE_SCENARIO: scenarioFile,
     FAKE_GH_LOG: ghLog,
+    SPECJIG_GLAB_BIN: wrapper(base, 'glab', 'fake-glab.mjs'),
+    FAKE_GLAB_LOG: glabLog,
     ANTHROPIC_API_KEY: 'sk-ant-test-not-a-key',
     SSH_AUTH_SOCK: '/tmp/agent.sock',
   };
@@ -82,6 +86,7 @@ function setup(changes = {}) {
     scenario: (s) => writeFileSync(scenarioFile, JSON.stringify(s)),
     calls: () => readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)),
     ghCalls: () => readFileSync(ghLog, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)),
+    glabCalls: () => readFileSync(glabLog, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)),
     git: (...a) => sh(repo, ...a),
     state: () => load(stateDir(common)),
     async run(ids, { flags = {}, opts = {}, deps = {} } = {}) {
@@ -237,6 +242,22 @@ test('--pr pushes the branch and opens a draft PR with the change-pr body', asyn
   assert.deepEqual(create.argv.slice(create.argv.indexOf('--base'), create.argv.indexOf('--base') + 2), ['--base', 'main']);
   assert.ok(create.argv.includes('low-risk'));
   assert.match(create.input, /\[`add-export`\]\(openspec\/changes\/add-export\/proposal\.md\) · Risk: low/);
+});
+
+test('--pr opens a draft MR with glab when the project uses GitLab CI', async () => {
+  const t = setup({ 'add-export': { cap: 'data-export' } });
+  writeFileSync(path.join(t.repo, '.sdd', 'manifest.json'), JSON.stringify({ ci: 'gitlab' }));
+  t.git('add', '-A');
+  t.git('commit', '-q', '-m', 'harness', '--trailer', 'Change-Id: none');
+  t.git('push', '-q', 'origin', 'main');
+  const s = await t.run(['add-export'], { opts: { pr: true } });
+  assert.equal(s.done[0].pr, 'https://gitlab.example.test/acme/app/-/merge_requests/17');
+  assert.equal(t.ghCalls().length, 0);
+  const { argv, input } = t.glabCalls().find((c) => c.argv[1] === 'create');
+  const at = (flag) => argv[argv.indexOf(flag) + 1];
+  assert.ok(argv.includes('--draft') && argv.includes('--yes'));
+  assert.deepEqual([at('--repo'), at('--source-branch'), at('--target-branch'), at('--label')], [t.origin, 'change/add-export', 'main', 'low-risk']);
+  assert.match(input, /Risk: low/);
 });
 
 test('--dry-run starts nothing', async () => {

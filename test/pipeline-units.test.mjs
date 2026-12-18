@@ -138,10 +138,10 @@ test('usage: utilization over windows that have not reset yet', () => {
 
 test('agent env: no API billing or credentials, guard variables and git overrides set', () => {
   const env = agentEnv(
-    { PATH: '/bin', ANTHROPIC_API_KEY: 'k', ANTHROPIC_BASE_URL: 'u', CLAUDE_CODE_OAUTH_TOKEN: 'o', SSH_AUTH_SOCK: 's', GH_TOKEN: 'g', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'x', GIT_CONFIG_VALUE_0: 'y' },
+    { PATH: '/bin', ANTHROPIC_API_KEY: 'k', ANTHROPIC_BASE_URL: 'u', CLAUDE_CODE_OAUTH_TOKEN: 'o', SSH_AUTH_SOCK: 's', GH_TOKEN: 'g', GITLAB_TOKEN: 'l', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'x', GIT_CONFIG_VALUE_0: 'y' },
     { auth: 'subscription', id: 'add-export', stage: 'apply:backend', slot: 1, worktree: '/w/add-export', repoRoot: '/r', worktreeRoot: '/w', ghConfigDir: '/tmp/gh' },
   );
-  for (const k of ['ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'SSH_AUTH_SOCK', 'GH_TOKEN']) assert.equal(env[k], undefined, k);
+  for (const k of ['ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'SSH_AUTH_SOCK', 'GH_TOKEN', 'GITLAB_TOKEN']) assert.equal(env[k], undefined, k);
   assert.equal(env.CLAUDE_CODE_OAUTH_TOKEN, 'o', 'a subscription token stays');
   assert.equal(env.SDD_MODE, 'pipeline');
   assert.equal(env.SDD_CHANGE_ID, 'add-export');
@@ -198,7 +198,7 @@ test('writeTargets: redirections and file-changing commands only, cd-aware', () 
 test('forbidden paths for pipeline agents', () => {
   assert.equal(forbiddenPath('src/a.js', 'x'), null);
   assert.equal(forbiddenPath('openspec/changes/x/tasks.md', 'x'), null);
-  for (const p of ['openspec/changes/x/proposal.md', 'openspec/specs/a/spec.md', 'openspec/changes/y/tasks.md', '.claude/settings.json', '.sdd/harness.json', '.github/workflows/ci.yml', '.git/config', 'AGENTS.md', '.mcp.json']) {
+  for (const p of ['openspec/changes/x/proposal.md', 'openspec/specs/a/spec.md', 'openspec/changes/y/tasks.md', '.claude/settings.json', '.sdd/harness.json', '.github/workflows/ci.yml', '.gitlab-ci.yml', '.gitlab/ci/sdd-spec-gate.yml', '.git/config', 'AGENTS.md', '.mcp.json']) {
     assert.ok(forbiddenPath(p, 'x'), p);
   }
 });

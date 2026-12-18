@@ -27,6 +27,12 @@ All notable changes to this project are documented here. The format follows
   through the code, risky areas and vocabulary, then questions about it. The page is built by
   `project-tour.mjs`, which fails on quotes that are not in the code.
 - `## Ticket` in the proposal, and the ticket in PR descriptions.
+- GitLab: `specjig init --ci gitlab` installs jobs for GitLab CI instead of the GitHub workflows
+  (`docs/gitlab-ci.md`). GitHub stays the default; the choice is remembered, and
+  `update --ci …` switches. All nine workflows have a counterpart. The agent gets no GitLab token and
+  no shell: scripts post its findings, commit its fixes and merge green fix MRs from a schedule.
+- `specjig gitlab-setup` creates the labels and checks `.gitlab-ci.yml` and the CI/CD variables.
+- `specjig pipeline run --pr` opens a draft MR with `glab` when the project uses GitLab CI.
 
 ### Removed
 
@@ -48,6 +54,9 @@ All notable changes to this project are documented here. The format follows
 - CI triage no longer labels dependency fixes `low-risk`, and the fix-PR guard fails on dependency
   manifests and lockfiles. A person merges those fixes. The guard also blocks `.gitlab-ci.yml` and
   `.gitlab/`.
+- GitLab tokens (`glpat-…` and the other `gl…-` prefixes) count as secrets, and the secrets hook and
+  permissions block `~/.config/glab-cli/` and `glab` commands that print a token. Pipeline agents may
+  not change `.gitlab-ci.yml` or `.gitlab/` or use `glab`.
 - The review step in `AGENTS.md` names the commands to run: tests, lint, types, `openspec validate`.
 
 ### Fixed
