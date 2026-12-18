@@ -39,7 +39,7 @@ node bin/specjig.mjs update --dir /path/to/scratch-repo
 | `bin/`, `src/` | The CLI (`init`, `update`, `check`, `audit-secrets`, `github-setup`, `pipeline`); the pipeline orchestrator, its guard hook and stage prompts are in `src/lib/pipeline/` |
 | `templates/` | Files copied into projects. `{{VARS}}` are filled at install time |
 | `vendor/skills/` | Pinned third-party skills (generated, do not edit) |
-| `harness.lock.json` | Pins: OpenSpec version, skill repos and SHAs, MCP and action versions |
+| `harness.lock.json` | Pins: OpenSpec version, skill repos and SHAs, action versions |
 | `scripts/` | Maintainer scripts: `vendor.mjs`, `openspec-bump.mjs`, `lint.mjs` |
 | `test/` | `node:test` unit tests; `test/e2e/` smoke test |
 | `docs/` | User documentation |
@@ -63,11 +63,6 @@ licensed sources.
 list (without it an agent inherits everything) and a `model`; agents that judge get no write or shell
 tools, and no agent gets `Agent`. `test/agents.test.mjs` checks this. Mention it in
 `templates/CLAUDE.md` and `docs/skills.md`.
-
-**Add an MCP server to the harness list.** Pin its version in `harness.lock.json` → `mcp` and add
-an entry to `CATALOG` in `src/lib/mcp.mjs` (description, `default`, config). Prefer servers that
-need no secrets; otherwise reference them as `${VAR}` in the config. Mention it in
-`templates/CLAUDE.md`.
 
 **Bump upstreams.** `npm run vendor:update` and `npm run openspec:bump`. The weekly
 `upstream-bump` workflow does this and opens a PR; it needs **Settings → Actions → General → Allow

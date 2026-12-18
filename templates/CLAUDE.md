@@ -20,7 +20,6 @@ Skills installed by the harness (in `.claude/skills/`):
 | Answer review comments | `receiving-code-review` |
 | Explain why a line exists | `trace-why` |
 | Prune `openspec/specs/` | `spec-compaction` |
-| Check UI / run e2e flows in a browser | Playwright MCP, if chosen at `init` (`.mcp.json`) |
 | OpenSpec workflow | `/openspec-propose`, `/openspec-explore`, `/openspec-apply-change`, `/openspec-archive-change` |
 
 Subagents installed by the harness (in `.claude/agents/`). They start with a fresh context and cannot

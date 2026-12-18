@@ -21,6 +21,9 @@ All notable changes to this project are documented here. The format follows
 ### Removed
 
 - `two-axis-review`, replaced by `change-review`. `specjig update` deletes it unless you edited it.
+- Choosing MCP servers and plugins at `init`: the `--mcp` and `--plugins` flags, the pinned Playwright
+  MCP and the import from your Claude Code. The harness no longer reads or writes `.mcp.json`; add
+  servers with `claude mcp add --scope project`.
 
 ### Changed
 

@@ -55,9 +55,6 @@
       "sha": "3be5aad3dd2400ef23b15680969f4bcd3b6d7b8b"
     }
   ],
-  "mcp": {
-    "@playwright/mcp": "0.0.86"
-  },
   "actions": {
     "anthropics/claude-code-action": "v1",
     "anthropics/claude-code-security-review": "0c6a49f1fa56a1d472575da86a94dbc1edb78eda",
