@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
 ### Added
 
 - Subagents in `.claude/agents/`: `spec-challenger`, `plan-verifier`, `layer-implementer`,
@@ -137,7 +139,8 @@ All notable changes to this project are documented here. The format follows
   fix-PR guard with auto-merge, release notes, Confluence sync.
 - Update model with file ownership (managed / block / merge / seed), `.sdd-new` on conflicts, and opt-outs (deleted files or `exclude` in `.sdd/harness.json` stay out).
 
-[Unreleased]: https://github.com/Vlad-Movchan/specjig/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Vlad-Movchan/specjig/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.1.1...v0.2.0
