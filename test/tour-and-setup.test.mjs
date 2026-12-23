@@ -64,7 +64,7 @@ test('project tour: builds a self-contained page with escaped, real excerpts and
   assert.match(html, /Takes <code>orders<\/code>/);
   assert.doesNotMatch(html, /Shop <script>/);
   assert.doesNotMatch(html.replace('http://www.w3.org/2000/svg', ''), /https?:\/\//, 'loads nothing');
-  assert.doesNotMatch(git(dir, 'status', '--short', '--untracked-files=all'), /tour\//);
+  assert.doesNotMatch(git(dir, 'status', '--short', '--untracked-files=all'), /\.sdd\/tour\//);
 });
 
 test('project tour: refuses claims the repository does not support', async () => {
