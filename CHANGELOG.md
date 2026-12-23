@@ -8,21 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Subagents in `.claude/agents/`: `spec-challenger`, `plan-verifier`, `layer-implementer`,
-  `change-reviewer`, `finding-verifier` and `refactorer`. See
-  [docs/skills.md](docs/skills.md#subagents).
-- `change-review` skill: one read-only reviewer per axis (spec, standards, correctness, security for
-  high risk), findings verified before they are fixed, and a recheck of only the fix.
-- `.sdd/scripts/review-package.mjs` writes the diff for reviewers to `.sdd/review/` (git-ignored),
-  without secret-bearing files and with secret-looking strings masked.
-- Pinned skills `verification-before-completion` (obra/superpowers) and `codebase-design`
-  (mattpocock/skills).
 - Spec PR: `change-pr` can open a draft PR with only `openspec/changes/<id>/`, so another person
   reviews the spec of a high-risk change before there is code. It is a step in `AGENTS.md`, and
   apply asks for it on high-risk changes.
 - `change-pr` also covers fixes that need no change.
-- `project-setup` skill: the agent fills in the project facts (stack, layers, branches, commands, paths) after `init`. `check-setup.mjs` fails on
-  remaining TODOs, paths that match no file and layers the drift check would ignore.
+- `project-setup` skill: the agent fills in the project facts (stack, layers, branches, commands,
+  paths) after `init`. `check-setup.mjs` fails on remaining TODOs, paths that match no file and layers
+  the drift check would ignore.
 - `project-tour` skill: a local page that shows a newcomer the project's parts, one action followed
   through the code, risky areas and vocabulary, then questions about it. The page is built by
   `project-tour.mjs`, which fails on quotes that are not in the code.
@@ -34,18 +26,8 @@ All notable changes to this project are documented here. The format follows
 - `specjig gitlab-setup` creates the labels and checks `.gitlab-ci.yml` and the CI/CD variables.
 - `specjig pipeline run --pr` opens a draft MR with `glab` when the project uses GitLab CI.
 
-### Removed
-
-- `two-axis-review`, replaced by `change-review`. `specjig update` deletes it unless you edited it.
-- Choosing MCP servers and plugins at `init`: the `--mcp` and `--plugins` flags, the pinned Playwright
-  MCP and the import from your Claude Code. The harness no longer reads or writes `.mcp.json`; add
-  servers with `claude mcp add --scope project`.
-
 ### Changed
 
-- `spec-challenge` uses the `spec-challenger` agent and runs the question rounds in the main session;
-  a subagent cannot ask the human.
-- Bumped the pinned skills `grilling` and `systematic-debugging`.
 - Three paths instead of "every behavior change goes through a change". Risky areas always take a
   full change, bug fixes included. Outside them, a fix that restores behavior already written in a
   spec, ticket, doc or test needs no change, only a regression test and `Change-Id: none`. The
@@ -66,6 +48,34 @@ All notable changes to this project are documented here. The format follows
   without a message. It now leaves them alone and prints what to add. `update` reports projects where
   this already happened.
 - The drift check no longer warns on a code PR whose specs were merged earlier.
+
+## [0.5.0] - 2026-12-18
+
+### Added
+
+- Subagents in `.claude/agents/`: `spec-challenger`, `plan-verifier`, `layer-implementer`,
+  `change-reviewer`, `finding-verifier` and `refactorer`. See
+  [docs/skills.md](docs/skills.md#subagents).
+- `change-review` skill: one read-only reviewer per axis (spec, standards, correctness, security for
+  high risk), findings verified before they are fixed, and a recheck of only the fix.
+- `.sdd/scripts/review-package.mjs` writes the diff for reviewers to `.sdd/review/` (git-ignored),
+  without secret-bearing files and with secret-looking strings masked.
+- Pinned skills `verification-before-completion` (obra/superpowers) and `codebase-design`
+  (mattpocock/skills).
+
+### Removed
+
+- `two-axis-review`, replaced by `change-review`. `specjig update` deletes it unless you edited it.
+- Choosing MCP servers and plugins at `init`: the `--mcp` and `--plugins` flags, the pinned Playwright
+  MCP and the import from your Claude Code. The harness no longer reads or writes `.mcp.json`; add
+  servers with `claude mcp add --scope project`.
+
+### Changed
+
+- `spec-challenge` uses the `spec-challenger` agent and runs the question rounds in the main session;
+  a subagent cannot ask the human.
+
+- Bumped the pinned skills `grilling` and `systematic-debugging`.
 
 ### Security
 
@@ -172,7 +182,8 @@ All notable changes to this project are documented here. The format follows
   fix-PR guard with auto-merge, release notes, Confluence sync.
 - Update model with file ownership (managed / block / merge / seed), `.sdd-new` on conflicts, and opt-outs (deleted files or `exclude` in `.sdd/harness.json` stay out).
 
-[Unreleased]: https://github.com/Vlad-Movchan/specjig/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Vlad-Movchan/specjig/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.1.1...v0.2.0
