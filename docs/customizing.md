@@ -9,7 +9,7 @@ Created once by `init`, owned by the project afterwards. Read by hooks and CI sc
 
 | Key | Used by | Meaning |
 |-----|---------|---------|
-| `exclude` | `init`, `update` | Globs of harness files to leave out, e.g. `".github/workflows/sdd-confluence-sync.yml"`, `".claude/skills/spec-compaction/**"` |
+| `exclude` | `init`, `update` | Globs of harness files to leave out, e.g. `".github/workflows/sdd-confluence-sync.yml"`, `".gitlab/ci/sdd-confluence-sync.yml"`, `".claude/skills/spec-compaction/**"` |
 | `layers` | agents (`impact`, `tasks`) | Layer name → path globs. Tasks are grouped and applied per layer |
 | `domainPaths` | drift check | Code whose behavior specs describe |
 | `ignoreForDrift` | drift check | Paths inside `domainPaths` that never count as drift (tests, docs, snapshots) |
@@ -45,14 +45,34 @@ writes its own next to it as `<file>.sdd-new`. Merge what you need and delete th
 If you find yourself carrying the same edit across projects, open an issue: it probably belongs
 upstream or behind a config key.
 
-## Git hooks with husky or lefthook
+## Git hooks with pre-commit, husky or lefthook
 
-`init` sets `core.hooksPath=.githooks` only when no other hooks path is configured. With husky,
-call the checker from your own `commit-msg` hook:
+`init` sets `core.hooksPath=.githooks` only when the project has no git hooks of its own. With that
+setting Git ignores `.git/hooks`, so it would switch off hooks installed there by pre-commit,
+lefthook or by hand. When `init` finds another hooks path, a pre-commit or lefthook config, or a
+hook in `.git/hooks`, it changes nothing and tells you what to add.
+
+With pre-commit, add the checker to the `repos:` list in `.pre-commit-config.yaml`:
+
+```yaml
+- repo: local
+  hooks:
+    - id: change-id
+      name: Change-Id trailer
+      entry: node .sdd/scripts/check-commit-msg.mjs
+      language: system
+      stages: [commit-msg]
+```
+
+and run `pre-commit install --hook-type pre-commit --hook-type commit-msg`. Otherwise call it from
+your own `commit-msg` hook:
 
 ```sh
 node .sdd/scripts/check-commit-msg.mjs "$1"
 ```
+
+Installed an earlier version in a project with such hooks? They have been off since. `specjig update`
+reports it; run `git config --unset core.hooksPath` and wire the checker as above.
 
 ## Other agents
 

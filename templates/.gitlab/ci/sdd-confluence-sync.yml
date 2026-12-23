@@ -1,0 +1,22 @@
+# Managed by specjig. After a change is archived (specs/ updated on the default branch), publish a
+# read-only slice of openspec/specs/ to Confluence. Edits happen only through a new OpenSpec change.
+# Variables: CONFLUENCE_BASE_URL, CONFLUENCE_TOKEN (masked, protected), CONFLUENCE_USER (Cloud only).
+sdd:confluence-sync:
+  image: node:22
+  stage: test
+  needs: []
+  timeout: 10 minutes
+  resource_group: sdd-confluence-sync
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: ["openspec/specs/**/*"]
+    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+  script:
+    - |
+      if [ -z "$CONFLUENCE_BASE_URL" ] || [ -z "$CONFLUENCE_TOKEN" ]; then
+        echo "Confluence sync is not configured (CONFLUENCE_BASE_URL, CONFLUENCE_TOKEN); skipping."
+        exit 0
+      fi
+    - node .sdd/scripts/confluence-sync.mjs

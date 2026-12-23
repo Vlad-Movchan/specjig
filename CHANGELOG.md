@@ -6,6 +6,49 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Spec PR: `change-pr` can open a draft PR with only `openspec/changes/<id>/`, so another person
+  reviews the spec of a high-risk change before there is code. It is a step in `AGENTS.md`, and
+  apply asks for it on high-risk changes.
+- `change-pr` also covers fixes that need no change.
+- `project-setup` skill: the agent fills in the project facts (stack, layers, branches, commands,
+  paths) after `init`. `check-setup.mjs` fails on remaining TODOs, paths that match no file and layers
+  the drift check would ignore.
+- `project-tour` skill: a local page that shows a newcomer the project's parts, one action followed
+  through the code, risky areas and vocabulary, then questions about it. The page is built by
+  `project-tour.mjs`, which fails on quotes that are not in the code.
+- `## Ticket` in the proposal, and the ticket in PR descriptions.
+- GitLab: `specjig init --ci gitlab` installs jobs for GitLab CI instead of the GitHub workflows
+  (`docs/gitlab-ci.md`). GitHub stays the default; the choice is remembered, and
+  `update --ci …` switches. All nine workflows have a counterpart. The agent gets no GitLab token and
+  no shell: scripts post its findings, commit its fixes and merge green fix MRs from a schedule.
+- `specjig gitlab-setup` creates the labels and checks `.gitlab-ci.yml` and the CI/CD variables.
+- `specjig pipeline run --pr` opens a draft MR with `glab` when the project uses GitLab CI.
+
+### Changed
+
+- Three paths instead of "every behavior change goes through a change". Risky areas always take a
+  full change, bug fixes included. Outside them, a fix that restores behavior already written in a
+  spec, ticket, doc or test needs no change, only a regression test and `Change-Id: none`. The
+  definition of high risk is the same. A refactor in a risky area now needs a change
+  (`skip_specs: true`).
+- CI triage no longer labels dependency fixes `low-risk`, and the fix-PR guard fails on dependency
+  manifests and lockfiles. A person merges those fixes. The guard also blocks `.gitlab-ci.yml` and
+  `.gitlab/`.
+- GitLab tokens (`glpat-…` and the other `gl…-` prefixes) count as secrets, and the secrets hook and
+  permissions block `~/.config/glab-cli/` and `glab` commands that print a token. Pipeline agents may
+  not change `.gitlab-ci.yml` or `.gitlab/` or use `glab`.
+- The review step in `AGENTS.md` names the commands to run: tests, lint, types, `openspec validate`.
+
+### Fixed
+
+- `init` no longer switches off existing git hooks. It set `core.hooksPath=.githooks` even when the
+  project used pre-commit, lefthook or its own hooks in `.git/hooks`, and Git then ignored them
+  without a message. It now leaves them alone and prints what to add. `update` reports projects where
+  this already happened.
+- The drift check no longer warns on a code PR whose specs were merged earlier.
+
 ## [0.5.0] - 2026-12-18
 
 ### Added

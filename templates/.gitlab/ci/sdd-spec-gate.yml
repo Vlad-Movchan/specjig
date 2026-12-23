@@ -1,0 +1,14 @@
+# Managed by specjig. Blocking: OpenSpec validates and every commit is traceable to a change.
+sdd:spec-gate:
+  image: node:22
+  stage: test
+  needs: []
+  interruptible: true
+  timeout: 10 minutes
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - npx -y @fission-ai/openspec@{{OPENSPEC_VERSION}} validate --all --strict --no-interactive
+    - node .sdd/scripts/check-trailers.mjs "$CI_MERGE_REQUEST_DIFF_BASE_SHA" "${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA:-$CI_COMMIT_SHA}"

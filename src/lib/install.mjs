@@ -10,12 +10,13 @@
 import { existsSync } from 'node:fs';
 import { chmod, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { belongsTo, ciVars } from './ci.mjs';
 import { lock, log, pkgVersion, sha256, TEMPLATES, VENDOR_SKILLS, walk } from './util.mjs';
 
 const MANIFEST = '.sdd/manifest.json';
 const BLOCK_RE = /<!-- specjig:begin[^>]*-->[\s\S]*?<!-- specjig:end -->/;
 
-const SEED = new Set(['openspec/config.yaml', '.sdd/harness.json']);
+const SEED = new Set(['openspec/config.yaml', '.sdd/harness.json', '.gitlab-ci.yml']);
 const BLOCK = new Set(['AGENTS.md', 'CLAUDE.md']);
 const MERGE = new Set(['.claude/settings.json']);
 
@@ -26,7 +27,7 @@ export function modeFor(rel) {
   return 'managed';
 }
 
-function vars(cwd, openspecVersion) {
+function vars(cwd, openspecVersion, ci) {
   const l = lock();
   return {
     PROJECT_NAME: path.basename(cwd),
@@ -35,6 +36,7 @@ function vars(cwd, openspecVersion) {
     CLAUDE_CODE_ACTION: l.actions['anthropics/claude-code-action'],
     SECURITY_REVIEW_ACTION: l.actions['anthropics/claude-code-security-review'],
     CREATE_APP_TOKEN_ACTION: l.actions['actions/create-github-app-token'],
+    ...ciVars(ci),
   };
 }
 
@@ -44,11 +46,12 @@ function render(rel, buf, v) {
   return Buffer.from(buf.toString('utf8').replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => v[k] ?? m));
 }
 
-/** All files the harness ships, as [{rel, src, content}], templates + vendored skills. */
-export async function plannedFiles(cwd, openspecVersion) {
-  const v = vars(cwd, openspecVersion);
+/** All files the harness ships for a CI provider, as [{rel, content}], templates + vendored skills. */
+export async function plannedFiles(cwd, openspecVersion, ci = 'github') {
+  const v = vars(cwd, openspecVersion, ci);
   const files = [];
   for (const rel of await walk(TEMPLATES)) {
+    if (!belongsTo(rel, ci)) continue;
     files.push({ rel, content: render(rel, await readFile(path.join(TEMPLATES, rel)), v) });
   }
   for (const rel of await walk(VENDOR_SKILLS)) {
@@ -84,11 +87,12 @@ function deepMerge(existing, incoming, keyPath = []) {
 }
 
 // --- apply -------------------------------------------------------------------------------
-export async function applyFiles(cwd, { isUpdate = false, openspec = { mode: 'install', version: lock().openspec.version } } = {}) {
+export async function applyFiles(cwd, { isUpdate = false, openspec = { mode: 'install', version: lock().openspec.version }, ci: chosenCi } = {}) {
   const manifest = await readManifest(cwd);
-  const next = { harnessVersion: pkgVersion(), openspec, files: {} };
+  const ci = chosenCi ?? manifest.ci ?? 'github';
+  const next = { harnessVersion: pkgVersion(), openspec, ci, files: {} };
   const report = { written: [], unchanged: [], conflicts: [], skipped: [], removed: [], excluded: [] };
-  const planned = await plannedFiles(cwd, openspec.version);
+  const planned = await plannedFiles(cwd, openspec.version, ci);
   const isExcluded = await excludeMatcher(cwd);
 
   for (const { rel, content } of planned) {
@@ -156,8 +160,9 @@ export async function applyFiles(cwd, { isUpdate = false, openspec = { mode: 'in
     report.written.push(rel);
   }
 
-  // Files the previous harness version shipped but this one doesn't: remove if untouched.
-  if (isUpdate) {
+  // Files the previous harness version shipped but this one doesn't, or files of the other CI
+  // provider: remove if untouched.
+  if (isUpdate || ci !== (manifest.ci ?? 'github')) {
     for (const [rel, hash] of Object.entries(manifest.files)) {
       if (rel in next.files) continue;
       const dest = path.join(cwd, rel);

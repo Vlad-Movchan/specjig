@@ -1,0 +1,9 @@
+# Created by specjig on init; project-owned. Add your lint, type and test jobs here.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+include:
+  - local: '.gitlab/ci/sdd-*.yml'

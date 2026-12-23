@@ -57,7 +57,7 @@ async function guard() {
   const cmd = String(t.command ?? '');
   const rules = [
     [git('push'), 'pushing is done by the orchestrator after its checks.'],
-    [/(^|[;&|(`])\s*gh\s/, 'the gh CLI is not available to pipeline agents.'],
+    [/(^|[;&|(`])\s*(gh|glab)\s/, 'the gh and glab CLIs are not available to pipeline agents.'],
     [/(^|[;&|(`])\s*(npx\s+)?claude(\s|$)/, 'pipeline agents may not start other Claude sessions.'],
     [git('switch'), 'stay on this change\'s branch.'],
     [new RegExp(`${git('checkout').source}(?![^;&|\\n]*\\s--(\\s|$))`), 'stay on this change\'s branch; use "git checkout -- <file>" or "git restore" for files.'],

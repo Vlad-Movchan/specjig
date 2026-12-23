@@ -2,7 +2,8 @@
 // orchestrator's post-stage check (after the stage, on the real diff).
 import path from 'node:path';
 
-const HARNESS = ['.claude/', '.sdd/', '.githooks/', '.github/'];
+const HARNESS = ['.claude/', '.sdd/', '.githooks/', '.github/', '.gitlab/'];
+const HARNESS_FILES = ['.gitlab-ci.yml'];
 const INSTRUCTIONS = ['AGENTS.md', 'CLAUDE.md', '.mcp.json'];
 
 /** Reason `rel` (repository-relative, forward slashes) is off limits for change `id`, or null. */
@@ -13,7 +14,7 @@ export function forbiddenPath(rel, id) {
     if (p === `openspec/changes/${id}/tasks.md`) return null;
     return 'the approved spec is frozen in the pipeline; only task checkboxes in tasks.md may change. If the spec is wrong, return status "blocked" with the question.';
   }
-  if (HARNESS.some((h) => p === h.slice(0, -1) || p.startsWith(h))) return 'harness, hooks and CI files are off limits for pipeline agents.';
+  if (HARNESS_FILES.includes(p) || HARNESS.some((h) => p === h.slice(0, -1) || p.startsWith(h))) return 'harness, hooks and CI files are off limits for pipeline agents.';
   if (INSTRUCTIONS.includes(p)) return 'agent instructions and MCP config are off limits for pipeline agents.';
   return null;
 }

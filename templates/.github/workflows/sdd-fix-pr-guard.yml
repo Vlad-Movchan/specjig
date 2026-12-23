@@ -1,5 +1,5 @@
 # Managed by specjig. Fix PRs from the triage agent may not touch tests, specs, harness or
-# workflows. Merging is not done here: sdd-fix-pr-merge merges a low-risk fix PR only after every
+# workflows; a fix that changes dependencies also fails here, because a person merges it. Merging is not done here: sdd-fix-pr-merge merges a low-risk fix PR only after every
 # check on its head commit, this guard included, has finished green.
 name: sdd / fix PR guard
 on:

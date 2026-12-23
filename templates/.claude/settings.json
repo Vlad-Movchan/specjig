@@ -34,6 +34,7 @@
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
       "Read(~/.config/gh/**)",
+      "Read(~/.config/glab-cli/**)",
       "Edit(./.env)",
       "Edit(**/.env)",
       "Edit(**/*.pem)",
@@ -41,12 +42,16 @@
       "Edit(**/secrets/**)",
       "Bash(printenv *)",
       "Bash(gh auth token *)",
+      "Bash(glab auth status *--show-token*)",
+      "Bash(glab auth status * -t*)",
+      "Bash(glab config get token *)",
       "Bash(git push --force *)",
       "Bash(git push -f *)"
     ],
     "ask": [
       "Bash(git push *)",
       "Bash(gh pr merge *)",
+      "Bash(glab mr merge *)",
       "Bash(npm publish *)",
       "Bash(pnpm publish *)"
     ],
@@ -62,7 +67,7 @@
   },
   "sandbox": {
     "filesystem": {
-      "denyRead": ["~/.ssh", "~/.aws", "~/.config/gh", "~/.docker/config.json", "~/.kube"]
+      "denyRead": ["~/.ssh", "~/.aws", "~/.config/gh", "~/.config/glab-cli", "~/.docker/config.json", "~/.kube"]
     }
   },
   "hooks": {

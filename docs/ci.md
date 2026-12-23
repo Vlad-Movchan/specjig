@@ -1,13 +1,15 @@
 # CI workflows
 
+This page describes the GitHub workflows. For GitLab, see [gitlab-ci.md](gitlab-ci.md).
+
 | Workflow | Trigger | Blocking | Notes |
 |----------|---------|----------|-------|
 | `sdd-spec-gate` | every PR | yes | `openspec validate --all --strict` + Change-Id trailer on every commit |
-| `sdd-drift-check` | every PR | no (comment) | Path filter first (domain code changed, no delta spec, no `low-risk`); only then an agent judges meaning, ignoring refactors/renames |
+| `sdd-drift-check` | every PR | no (comment) | Path filter first (domain code changed, no delta spec in the PR or in the change its commits name, no `low-risk`); only then an agent judges meaning, ignoring refactors/renames |
 | `sdd-spec-review` | label `ai-review` | no | Reads changes from trailers, checks code against scenarios, inline comments link requirements |
 | `sdd-security-review` | label `security-review` | no | `claude-code-security-review` with `.claude/rules/security.md` as custom instructions |
-| `sdd-ci-triage` | CI failure on a PR labelled `ai-triage` | no | Classifies; lint/format/types/deps → fix PR (`ai-fix`, `low-risk`) with `SDD_MODE=fix`; `--max-turns 25` |
-| `sdd-fix-pr-guard` | PRs labelled `ai-fix` | yes | Fails if tests/specs/harness touched |
+| `sdd-ci-triage` | CI failure on a PR labelled `ai-triage` | no | Classifies; lint/format/types → fix PR (`ai-fix`, `low-risk`), dependencies → fix PR (`ai-fix`) that a person merges; `SDD_MODE=fix`; `--max-turns 25` |
+| `sdd-fix-pr-guard` | PRs labelled `ai-fix` | yes | Fails if tests, specs, harness, CI config or dependency files are touched |
 | `sdd-fix-pr-merge` | a workflow finishes on an `ai-fix/*` branch | – | Merges a `low-risk` fix PR once every check on it is green; see [Fix PR merge](#fix-pr-merge) |
 | `sdd-release-notes` | manual / release published | – | Built from `openspec/changes/archive/YYYY-MM-DD-*` for the period |
 | `sdd-confluence-sync` | push to main touching `openspec/specs/` | – | Read-only page per capability; edits only via a new change |
@@ -61,6 +63,13 @@ and merges only when all of these hold:
 - at least one of your own CI workflows (name not starting with `sdd / `) ran and passed;
 - `sdd / fix PR guard` passed, and the guard passes again with the default branch's copy of the
   script and `.sdd/harness.json`.
+
+**Dependency fixes wait for a person.** The guard fails on manifests and lockfiles
+(`package.json`, `pyproject.toml`, `uv.lock`, …), so these fix PRs never merge on their own. Review
+the version change and merge by hand; the red guard check is expected there.
+
+**Approvals.** A fix can land in a PR after someone approved it. Turn on "Dismiss stale pull request
+approvals when new commits are pushed" for the default branch, so the fix is seen by a person.
 
 Anything still running means "decide on the next finished workflow"; anything red leaves the PR
 open with a warning in the run log. So that the decision runs after the last check finishes:

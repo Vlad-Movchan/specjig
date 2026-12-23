@@ -39,6 +39,9 @@ test('protect-secrets blocks secret files across tools', () => {
     tool('Bash', { command: 'printenv' }),
     tool('Bash', { command: 'env | grep KEY' }),
     tool('Bash', { command: 'cat ~/.ssh/id_rsa' }),
+    tool('Read', { file_path: '/home/dev/.config/glab-cli/config.yml' }),
+    tool('Bash', { command: 'glab auth status --show-token' }),
+    tool('Bash', { command: 'glab config get token --host gitlab.example.test' }),
   ];
   for (const input of blocked) assert.equal(hook('sdd-protect-secrets.mjs', input).code, 2, JSON.stringify(input));
 });
@@ -53,6 +56,7 @@ test('protect-secrets allows normal work and env templates', () => {
     tool('Bash', { command: 'env NODE_ENV=test npm test' }),
     tool('Bash', { command: 'cp .env.example docs/env.example.txt' }),
     tool('Bash', { command: 'git log --oneline' }),
+    tool('Bash', { command: 'glab mr list' }),
   ];
   for (const input of allowed) assert.equal(hook('sdd-protect-secrets.mjs', input).code, 0, JSON.stringify(input));
 });
@@ -60,6 +64,7 @@ test('protect-secrets allows normal work and env templates', () => {
 test('prompt guard rejects prompts with secrets', () => {
   assert.equal(hook('sdd-prompt-guard.mjs', { prompt: 'use key AKIAABCDEFGHIJKLMNOP please' }).code, 2);
   assert.equal(hook('sdd-prompt-guard.mjs', { prompt: 'token ghp_' + 'a'.repeat(36) }).code, 2);
+  assert.equal(hook('sdd-prompt-guard.mjs', { prompt: 'token glpat-' + 'a'.repeat(20) }).code, 2);
   assert.equal(hook('sdd-prompt-guard.mjs', { prompt: 'add CSV export to the orders page' }).code, 0);
 });
 

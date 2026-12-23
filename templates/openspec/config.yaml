@@ -11,6 +11,7 @@ context: |
 
 rules:
   proposal:
+    - 'Include "## Ticket" with a link or key, or "None".'
     - 'Include "## Risk" with "Level: low" or "Level: high" and a one-sentence reason.'
     - 'Include "## Open questions" (owner per question, or "None"). Never omit the section.'
     - 'State what is out of scope.'

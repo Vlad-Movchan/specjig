@@ -7,6 +7,7 @@
 - **What it is:** TODO one paragraph: product, users, domain.
 - **Stack:** TODO (also fill `context:` in `openspec/config.yaml`).
 - **Layers:** TODO e.g. `backend` (src/server), `frontend` (src/web). Keep in sync with `.sdd/harness.json`.
+- **Branches:** TODO which branch work starts from and merges into.
 
 ## Commands
 
@@ -31,8 +32,28 @@ agent may not touch, approval requirements). Write "none beyond the harness defa
 **will** behave after a change (delta specs) plus why and how. Both states live in the repo at
 the same time; archive merges a change's deltas into `specs/`.
 
-Every behavior change goes through a change (schema `sdd`). Pure refactors, dependency bumps
-and formatting need no change and are committed with `Change-Id: none`.
+### Which path: full change, short change or no change
+
+Two questions, in this order:
+
+1. **Does it touch a risky area?** Auth, permissions, tenant isolation, PII/PHI, payments, data
+   migrations, public API contracts, or more than one layer at once. Yes or unsure → **full
+   change** (`Risk: high`), also for a bug fix or a refactor.
+2. **Is the correct behavior already written down** in a spec, ticket, doc or test, and the code
+   just does not do it? Yes → **no change**. No, or you are deciding new behavior → **short
+   change** (`Risk: low`).
+
+| Path | What it takes |
+|------|---------------|
+| Full change | every step below; a refactor without behavior change sets `skip_specs: true` |
+| Short change | the steps below without spec challenge and spec PR; short documents |
+| No change | ticket, failing regression test, fix, PR with the `low-risk` label; commits use `Change-Id: none` |
+
+Refactors outside risky areas, dependency bumps and formatting need no change either. Write the
+chosen path and one sentence why in the proposal, or in the PR when there is no change; the
+reviewer checks it.
+
+### Steps of a change (schema `sdd`)
 
 | # | Step | How | Output |
 |---|------|-----|--------|
@@ -43,14 +64,12 @@ and formatting need no change and are committed with `Change-Id: none`.
 | 5 | Impact, tests, design | continue the change | `impact.md`, `tests.md`, `design.md` |
 | 6 | Tasks | grouped by layer `[backend]` / `[frontend]` | `tasks.md` |
 | 7 | Validate | `npx openspec validate <id> --strict`; high risk or before a pipeline run: `plan-verifier` agent | green, no gaps |
-| 8 | Apply, one layer per run | `/openspec-apply-change <id>` + "layer: backend", or the `layer-implementer` agent; TDD always | code + tests |
-| 9 | Review | `change-review` skill (spec, standards, correctness; security when high risk); `/security-review` when high risk | findings verified and fixed |
-| 10 | PR | `change-pr` skill | PR with Change-Id and links |
-| 11 | Review comments | `receiving-code-review` skill | every comment accepted or rejected with a reason |
-| 12 | Archive (after merge) | `/openspec-archive-change <id>` | deltas merged into `specs/` |
-
-Risk is **high** when the change touches auth, permissions, tenant isolation, PII/PHI, payments,
-data migrations, public API contracts, or more than one layer at once. Otherwise **low**. When unsure, high.
+| 8 | Spec PR (**high risk only**) | `change-pr` skill, spec PR: only the change folder, no code | another person approved the spec; PR merged |
+| 9 | Apply, one layer per run | `/openspec-apply-change <id>` + "layer: backend", or the `layer-implementer` agent; TDD always | code + tests |
+| 10 | Review | tests, lint, types and `openspec validate`, run as commands; `change-review` skill (spec, standards, correctness; security when high risk); `/security-review` when high risk | all green, findings verified and fixed, human approved the diff |
+| 11 | PR | `change-pr` skill | PR with Change-Id and links |
+| 12 | Review comments | `receiving-code-review` skill | every comment accepted or rejected with a reason |
+| 13 | Archive (after merge) | `/openspec-archive-change <id>` | deltas merged into `specs/` |
 
 Rules that always apply:
 
@@ -65,7 +84,7 @@ Rules that always apply:
 
 ## Traceability: from a line of code to its meaning
 
-Every commit carries a `Change-Id: <change-name>` trailer (`none` for non-behavioral work);
+Every commit carries a `Change-Id: <change-name>` trailer (`none` for work without a change);
 hooks reject commits without it. To understand an unclear line, follow the chain instead of
 guessing (the `trace-why` skill does this):
 
@@ -82,7 +101,7 @@ specs (the contract). Search specs and changes locally before asking or querying
   from real records. No PII/PHI in tests, fixtures, logs, URLs, commit messages or specs.
   Folders `data/real`, `data/prod`, dumps and backups are off limits.
 - **Fix mode** (`SDD_MODE=fix`, CI triage): only lint, format, types and dependencies; never
-  tests or `openspec/`. If the real fix needs a test or spec change, stop and report.
+  tests or `openspec/`. A person merges dependency fixes. If the real fix needs a test or spec change, stop and report.
 - **Pushes, merges and publishing** need explicit human approval.
 - **Cost:** CI agents run only on labels, with `--max-turns`; do not loop on a failing step,
   stop and report after two failed attempts at the same fix.
