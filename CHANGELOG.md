@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-29
+
 ### Added
 
 - Spec PR: `change-pr` can open a draft PR with only `openspec/changes/<id>/`, so another person
@@ -40,6 +42,8 @@ All notable changes to this project are documented here. The format follows
   permissions block `~/.config/glab-cli/` and `glab` commands that print a token. Pipeline agents may
   not change `.gitlab-ci.yml` or `.gitlab/` or use `glab`.
 - The review step in `AGENTS.md` names the commands to run: tests, lint, types, `openspec validate`.
+- Bumped the pinned OpenSpec from 2.1.1 to 2.4.2. In projects where the harness manages OpenSpec,
+  `specjig update` also refreshes the OpenSpec skills and adds the `/openspec` router skill.
 
 ### Fixed
 
@@ -48,6 +52,8 @@ All notable changes to this project are documented here. The format follows
   without a message. It now leaves them alone and prints what to add. `update` reports projects where
   this already happened.
 - The drift check no longer warns on a code PR whose specs were merged earlier.
+- `init` sets `schema: sdd` with OpenSpec 2.4.1 and newer too. Their `openspec init` adds
+  `skillsScope` to `openspec/config.yaml`, so `init` took the default file for an edited one and kept it.
 
 ## [0.5.0] - 2026-12-18
 
@@ -182,7 +188,8 @@ All notable changes to this project are documented here. The format follows
   fix-PR guard with auto-merge, release notes, Confluence sync.
 - Update model with file ownership (managed / block / merge / seed), `.sdd-new` on conflicts, and opt-outs (deleted files or `exclude` in `.sdd/harness.json` stay out).
 
-[Unreleased]: https://github.com/Vlad-Movchan/specjig/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Vlad-Movchan/specjig/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.2.0...v0.3.0

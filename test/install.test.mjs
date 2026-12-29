@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -26,6 +26,26 @@ test('fresh install writes every file and a manifest', async () => {
   assert.match(read(dir, '.github/workflows/sdd-fix-pr-merge.yml'), /create-github-app-token@[0-9a-f]{40}\n/);
   // --auto merges at once when the fix PR's base branch has no required checks.
   assert.doesNotMatch(read(dir, '.github/workflows/sdd-fix-pr-guard.yml'), /gh pr merge/);
+});
+
+test("init replaces OpenSpec's default config.yaml, keeps skillsScope and never touches an edited one", async () => {
+  const install = async (config) => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'sdd-install-'));
+    mkdirSync(path.join(dir, 'openspec'));
+    writeFileSync(path.join(dir, 'openspec/config.yaml'), config);
+    await applyFiles(dir);
+    return read(dir, 'openspec/config.yaml');
+  };
+  const before241 = await install('schema: spec-driven\n\n# Project context (optional)\n');
+  assert.match(before241, /^schema: sdd$/m);
+  assert.doesNotMatch(before241, /skillsScope/);
+
+  const since241 = await install('schema: spec-driven\nskillsScope: project\n\n# Project context (optional)\n');
+  assert.match(since241, /^schema: sdd\nskillsScope: project$/m);
+  assert.match(since241, /^rules:$/m);
+
+  const edited = 'schema: spec-driven\nskillsScope: project\ncontext: mine\n';
+  assert.equal(await install(edited), edited);
 });
 
 test('update keeps project text, settings and local edits', async () => {
