@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-29
+
 ### Added
 
 - Spec PR: `change-pr` can open a draft PR with only `openspec/changes/<id>/`, so another person
@@ -186,7 +188,8 @@ All notable changes to this project are documented here. The format follows
   fix-PR guard with auto-merge, release notes, Confluence sync.
 - Update model with file ownership (managed / block / merge / seed), `.sdd-new` on conflicts, and opt-outs (deleted files or `exclude` in `.sdd/harness.json` stay out).
 
-[Unreleased]: https://github.com/Vlad-Movchan/specjig/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Vlad-Movchan/specjig/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Vlad-Movchan/specjig/compare/v0.2.0...v0.3.0
