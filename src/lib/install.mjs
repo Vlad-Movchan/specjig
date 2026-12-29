@@ -110,11 +110,12 @@ export async function applyFiles(cwd, { isUpdate = false, openspec = { mode: 'in
     await mkdir(path.dirname(dest), { recursive: true });
 
     if (mode === 'seed') {
-      if (exists && !isPristineOpenspecConfig(rel, current)) {
+      const pristine = exists && rel === 'openspec/config.yaml' ? pristineOpenspecConfig(current) : null;
+      if (exists && !pristine) {
         report.skipped.push(rel);
         continue;
       }
-      await writeFile(dest, content);
+      await writeFile(dest, pristine?.skillsScope ? withSkillsScope(content, pristine.skillsScope) : content);
       report.written.push(rel);
       continue;
     }
@@ -218,15 +219,23 @@ async function write(dest, text, current, report, rel) {
   report.written.push(rel);
 }
 
-// `openspec init` writes a default config.yaml (schema: spec-driven + comments). Replace that one.
-function isPristineOpenspecConfig(rel, buf) {
-  if (rel !== 'openspec/config.yaml') return false;
+// `openspec init` writes a default config.yaml: schema: spec-driven, comments and, since 2.4.1 with
+// --scope, skillsScope. Returns its settings, or null when the project has changed the file.
+function pristineOpenspecConfig(buf) {
   const meaningful = buf
     .toString('utf8')
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith('#'));
-  return meaningful.length === 1 && meaningful[0] === 'schema: spec-driven';
+  const scopes = meaningful.filter((l) => /^skillsScope: \w+$/.test(l));
+  const rest = meaningful.filter((l) => !scopes.includes(l));
+  if (rest.length !== 1 || rest[0] !== 'schema: spec-driven' || scopes.length > 1) return null;
+  return { skillsScope: scopes[0]?.split(': ')[1] };
+}
+
+// Without skillsScope, `openspec update` asks each teammate where the skills should live.
+function withSkillsScope(content, scope) {
+  return content.toString('utf8').replace(/^schema: .*$/m, (line) => `${line}\nskillsScope: ${scope}`);
 }
 
 export function printReport(report) {
